@@ -36,7 +36,7 @@ Samoloty_Najw_Zysk/
   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
   ```
 
-  * **Windows (przez Scoop):**
+* **Windows (przez Scoop):**
   ```bash
   scoop install main/uv
   ```
