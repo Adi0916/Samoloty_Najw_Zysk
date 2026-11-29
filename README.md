@@ -26,7 +26,7 @@ Samoloty_Najw_Zysk/
 
 ## 🛠️ Wymagania
 
-* **Python** (wersja zgodna z `pyproject.toml`, zalecane 3.10+)
+* **Python** (wersja zgodna z `pyproject.toml`, zalecane 3.14.10)
 * [**uv**](https://docs.astral.sh/uv/) – szybki menedżer pakietów i środowisk wirtualnych dla Pythona.
 
 ### Instalacja `uv` (jeśli nie jest zainstalowany)
