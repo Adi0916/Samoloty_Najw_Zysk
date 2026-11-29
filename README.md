@@ -26,7 +26,7 @@ Samoloty_Najw_Zysk/
 
 ## 🛠️ Wymagania
 
-* **Python** (wersja zgodna z `pyproject.toml`, zalecane 3.14.10)
+* **Python** (wersja zgodna z `.python-version`, zostanie automatycznie pobrana)
 * [**uv**](https://docs.astral.sh/uv/) – szybki menedżer pakietów i środowisk wirtualnych dla Pythona.
 
 ### Instalacja `uv` (jeśli nie jest zainstalowany)
@@ -34,6 +34,11 @@ Samoloty_Najw_Zysk/
 * **Windows (PowerShell):**
   ```powershell
   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+  ```
+
+  * **Windows (przez Scoop):**
+  ```bash
+  scoop install main/uv
   ```
 
 * **Linux / macOS (skrypt instalacyjny):**
