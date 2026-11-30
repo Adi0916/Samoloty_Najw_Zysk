@@ -13,7 +13,9 @@ Samoloty_Najw_Zysk/
 │   ├── gui/
 │   │   └── main_window.py     # Interfejs graficzny aplikacji (GUI)
 │   └── samoloty_najw_zysk/
-│       └── __init__.py        # Główny punkt startowy programu (main)
+│       ├── __init__.py        # Główny punkt startowy programu (main)
+│       ├── models.py          # Definicje klas i struktur danych
+│       └── calculations.py    # Funkcje obliczające parametry lotów
 ├── pyproject.toml             # Konfiguracja projektu i lista zależności
 └── uv.lock                    # Plik blokady wersji pakietów
 ```
