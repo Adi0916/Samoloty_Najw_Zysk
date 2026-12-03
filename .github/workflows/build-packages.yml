@@ -1,0 +1,180 @@
+name: Build Desktop Packages
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine release version
+        id: version
+        run: |
+          if [[ "${GITHUB_REF:-}" == refs/tags/v* ]]; then
+            VER="${GITHUB_REF_NAME#v}"
+          else
+            VER="0.1.0"
+          fi
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: '.python-version'
+
+      - name: Install dependencies and PyInstaller
+        run: |
+          uv sync --frozen --no-dev
+          uv pip install --python .venv/bin/python pyinstaller
+
+      - name: Build Linux binary with PyInstaller
+        run: |
+          uv run pyinstaller --noconfirm --onefile --windowed \
+            --name "samoloty-najw-zysk" \
+            --paths "src" \
+            --collect-submodules "samoloty_najw_zysk" \
+            --collect-submodules "gui" \
+            --add-data "src/dane:dane" \
+            src/samoloty_najw_zysk/__init__.py
+
+      - name: Package .deb
+        run: |
+          VER="${{ steps.version.outputs.version }}"
+          rm -rf pkg-deb
+          mkdir -p pkg-deb/DEBIAN pkg-deb/usr/local/bin
+          cp dist/samoloty-najw-zysk pkg-deb/usr/local/bin/samoloty-najw-zysk
+          chmod +x pkg-deb/usr/local/bin/samoloty-najw-zysk
+
+          cat << EOF > pkg-deb/DEBIAN/control
+          Package: samoloty-najw-zysk
+          Version: ${VER}
+          Section: utils
+          Priority: optional
+          Architecture: amd64
+          Maintainer: misko <misko@example.com>
+          Description: Samoloty Najw Zysk desktop application
+          EOF
+
+          dpkg-deb --build pkg-deb "dist/samoloty-najw-zysk_${VER}_amd64.deb"
+
+      - name: Package .AppImage
+        run: |
+          VER="${{ steps.version.outputs.version }}"
+          wget -q https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage -O appimagetool
+          chmod +x appimagetool
+
+          rm -rf AppDir
+          mkdir -p AppDir/usr/bin AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/256x256/apps
+          cp dist/samoloty-najw-zysk AppDir/usr/bin/samoloty-najw-zysk
+          chmod +x AppDir/usr/bin/samoloty-najw-zysk
+
+          cat << 'EOF' > AppDir/samoloty-najw-zysk.desktop
+          [Desktop Entry]
+          Type=Application
+          Name=Samoloty Najw Zysk
+          Exec=samoloty-najw-zysk
+          Icon=samoloty-najw-zysk
+          Categories=Utility;
+          EOF
+          cp AppDir/samoloty-najw-zysk.desktop AppDir/usr/share/applications/
+
+          python3 -c 'import base64; open("AppDir/samoloty-najw-zysk.png", "wb").write(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="))'
+          cp AppDir/samoloty-najw-zysk.png AppDir/usr/share/icons/hicolor/256x256/apps/
+
+          cat << 'EOF' > AppDir/AppRun
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "${0}")")"
+          exec "${HERE}/usr/bin/samoloty-najw-zysk" "$@"
+          EOF
+          chmod +x AppDir/AppRun
+
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run AppDir "dist/samoloty-najw-zysk-${VER}-x86_64.AppImage"
+
+      - name: Upload Linux packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages
+          path: |
+            dist/*.deb
+            dist/*.AppImage
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine release version
+        id: version
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -like "refs/tags/v*") {
+            $ver = $env:GITHUB_REF_NAME.Substring(1)
+          } else {
+            $ver = "0.1.0"
+          }
+          "version=$ver" >> $env:GITHUB_OUTPUT
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: '.python-version'
+
+      - name: Install dependencies and PyInstaller
+        run: |
+          uv sync --frozen --no-dev
+          uv pip install --python .venv/Scripts/python.exe pyinstaller
+
+      - name: Build Windows .exe with PyInstaller
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.version.outputs.version }}"
+          uv run pyinstaller --noconfirm --onefile --windowed `
+            --name "samoloty-najw-zysk-${ver}" `
+            --paths "src" `
+            --collect-submodules "samoloty_najw_zysk" `
+            --collect-submodules "gui" `
+            --add-data "src/dane;dane" `
+            src/samoloty_najw_zysk/__init__.py
+
+      - name: Upload Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-package
+          path: dist/*.exe
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-linux, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/**/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
