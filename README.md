@@ -49,9 +49,9 @@ Wszystkie poniższe polecenia należy wykonywać w **głównym katalogu repozyto
    ```
 
 3. **Utworzenie .csv:**
-  ```bash
-  uv run src/sql/queries.py
-  ```
+     ```bash
+     uv run src/sql/queries.py
+     ```
 
 4. **Uruchomienie gui:**
    ```bash
