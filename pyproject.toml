@@ -8,8 +8,12 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "airports-py>=3.1.0",
+    "pycountry>=26.2.16",
     "pyqt6>=6.12.1",
     "pyqt6-webengine>=6.140.1",
+    "requests>=2.34.2",
+    "schedule>=1.2.2",
 ]
 
 [project.scripts]

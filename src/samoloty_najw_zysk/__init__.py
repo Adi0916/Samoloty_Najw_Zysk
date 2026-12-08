@@ -9,7 +9,6 @@ if str(SRC_DIR) not in sys.path:
 
 from gui.main_window import MainWindow  # noqa: E402
 
-
 def main():
     os.environ.setdefault("QT_LOGGING_RULES", "qt.qpa.wayland.textinput=false")
     os.environ.setdefault("QTWEBENGINE_CHROMIUM_FLAGS", "--log-level=3")
