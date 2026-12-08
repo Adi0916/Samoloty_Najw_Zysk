@@ -11,3 +11,5 @@ wheels/
 
 # Exclude database
 *.db
+*.db-shm
+*.db-wal

@@ -1,5 +1,3 @@
-import time
-import schedule
 import logging
 import sys
 
@@ -12,23 +10,16 @@ logging.basicConfig(
     stream=sys.stdout
 )
 
-def start_scheduler():
+
+def run_scheduler():
     try:
-        print("--- START SCHEDULERA ---", flush=True)
+        print("--- POBIERANIE DANYCH ---", flush=True)
         create_tables()
         run_etl()
-
-        schedule.clear()
-        schedule.every(10).minutes.do(run_etl)
-
-        print("--- Waiting for next execution ---", flush=True)
-
-        while True:
-            schedule.run_pending()
-            time.sleep(1)
+        print("--- ZAKOŃCZONO POBIERANIE ---", flush=True)
     except KeyboardInterrupt:
-        schedule.clear()
-        print("\nScheduler stopped by user.", flush=True)
+        print("\nPrzerwane przez użytkownika.", flush=True)
+
 
 if __name__ == "__main__":
-    start_scheduler()
+    run_scheduler()
