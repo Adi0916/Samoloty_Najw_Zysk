@@ -93,7 +93,7 @@ def get_lotniska(
         params.extend(airport_types)
         params.append(hub_icao.strip().upper())
 
-    query += " ORDER BY CASE WHEN UPPER(TRIM(a.icao_code)) = ? THEN 0 ELSE 1 END, a.icao_code ASC"
+    query += "ORDER BY CASE WHEN UPPER(TRIM(a.icao_code)) = ? THEN 0 ELSE 1 END, RANDOM()"
     params.append(hub_icao.strip().upper())
 
     if limit is not None:
@@ -442,4 +442,4 @@ def export_model_dataset(
 
 
 if __name__ == "__main__":
-    export_model_dataset(hub_icao="EPWA", airport_limit=12)
+    export_model_dataset(hub_icao="EPWA", airport_limit=30)
