@@ -384,6 +384,7 @@ def export_model_dataset(
     trasy = get_trasy(lotniska=lotniska)
     sloty = get_sloty()
     popyt = get_popyt_i_ceny(trasy=trasy, sloty=sloty)
+    zysk = get_potencjalny_zysk(trasy=trasy, popyt_i_ceny=popyt)
 
     validate_model_inputs(lotniska=lotniska, trasy=trasy, sloty=sloty, popyt=popyt)
 
@@ -430,18 +431,15 @@ def export_model_dataset(
             "popyt_i_ceny.csv",
             ["origin_icao", "dest_icao", "slot_id", "demand", "ticket_price"],
         ),
-    }
-
-    if include_potential_profit:
-        zysk = get_potencjalny_zysk(trasy=trasy, popyt_i_ceny=popyt)
-        outputs["potencjalny_zysk"] = _write_csv(
+        "potencjalny_zysk": _write_csv(
             zysk,
             "potencjalny_zysk.csv",
             ["origin_icao", "dest_icao", "slot_id", "served_pax", "revenue", "variable_cost", "slot_profit"],
         )
+    }
 
     return outputs
 
 
 if __name__ == "__main__":
-    export_model_dataset(hub_icao="EPWA", airport_limit=12, include_potential_profit=True)
+    export_model_dataset(hub_icao="EPWA", airport_limit=12)
