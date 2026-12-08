@@ -2,7 +2,7 @@
 
 Projekt realizowany w ramach przedmiotu **Badania Operacyjne 2 (BO2)** na kierunku Automatyka i Robotyka (Semestr 5). Celem programu jest wyznaczanie optymalnych tras lotniczych generujących największy zysk.
 
-## 📁 Struktura projektu
+## 📁 Struktura projektu (do updatu)
 
 ```text
 Samoloty_Najw_Zysk/
@@ -21,7 +21,7 @@ Samoloty_Najw_Zysk/
 └── uv.lock                    # Plik blokady wersji pakietów
 ```
 
-### Opis katalogów w `src/`:
+### Opis katalogów w `src/`: (do updatu)
 
 * **`dane/`** – przechowuje zbiory danych wejściowych oraz testowe struktury tras. Plik `lotniska.csv` zawiera pełną listę dostępnych lotnisk, natomiast `sciezka.py` służy obecnie jako przykładowa implementacja ścieżki do testów.
 * **`gui/`** – moduł odpowiedzialny za warstwę wizualną oraz interfejs użytkownika (okna aplikacji, wizualizacja tras).
@@ -32,27 +32,6 @@ Samoloty_Najw_Zysk/
 * **Python** (wersja zgodna z `.python-version`, zostanie automatycznie pobrana)
 * [**uv**](https://docs.astral.sh/uv/) – szybki menedżer pakietów i środowisk wirtualnych dla Pythona.
 
-### Instalacja `uv` (jeśli nie jest zainstalowany)
-
-* **Windows (PowerShell):**
-  ```powershell
-  powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-  ```
-
-* **Windows (przez Scoop):**
-  ```bash
-  scoop install main/uv
-  ```
-
-* **Linux / macOS (skrypt instalacyjny):**
-  ```bash
-  curl -LsSf https://astral.sh/uv/install.sh | sh
-  ```
-
-* **Ubuntu (przez Snap):**
-  ```bash
-  sudo snap install astral-uv --classic
-  ```
 
 ## 🚀 Uruchomienie projektu
 
@@ -64,7 +43,17 @@ Wszystkie poniższe polecenia należy wykonywać w **głównym katalogu repozyto
    ```
    *(Komenda automatycznie pobierze odpowiednią wersję Pythona oraz zainstaluje wszystkie wymagane biblioteki w izolowanym środowisku `.venv`).*
 
-2. **Uruchomienie programu:**
+2. **Pobranie danych:**
+   ```bash
+   uv run src/sql/scheduler.py
+   ```
+
+3. **Utworzenie .csv:**
+  ```bash
+  uv run src/sql/queries.py
+  ```
+
+4. **Uruchomienie gui:**
    ```bash
    uv run src/samoloty_najw_zysk/__init__.py
    ```

@@ -51,26 +51,6 @@ jobs:
             --add-data "src/dane:dane" \
             src/samoloty_najw_zysk/__init__.py
 
-      - name: Package .deb
-        run: |
-          VER="${{ steps.version.outputs.version }}"
-          rm -rf pkg-deb
-          mkdir -p pkg-deb/DEBIAN pkg-deb/usr/local/bin
-          cp dist/samoloty-najw-zysk pkg-deb/usr/local/bin/samoloty-najw-zysk
-          chmod +x pkg-deb/usr/local/bin/samoloty-najw-zysk
-
-          cat << EOF > pkg-deb/DEBIAN/control
-          Package: samoloty-najw-zysk
-          Version: ${VER}
-          Section: utils
-          Priority: optional
-          Architecture: amd64
-          Maintainer: misko <misko@example.com>
-          Description: Samoloty Najw Zysk desktop application
-          EOF
-
-          dpkg-deb --build pkg-deb "dist/samoloty-najw-zysk_${VER}_amd64.deb"
-
       - name: Package .AppImage
         run: |
           VER="${{ steps.version.outputs.version }}"
@@ -104,13 +84,11 @@ jobs:
 
           ARCH=x86_64 ./appimagetool --appimage-extract-and-run AppDir "dist/samoloty-najw-zysk-${VER}-x86_64.AppImage"
 
-      - name: Upload Linux packages
+      - name: Upload Linux .AppImage artifact
         uses: actions/upload-artifact@v4
         with:
-          name: linux-packages
-          path: |
-            dist/*.deb
-            dist/*.AppImage
+          name: linux-appimage
+          path: dist/*.AppImage
 
   build-windows:
     runs-on: windows-latest
@@ -156,10 +134,10 @@ jobs:
             --add-data "src/dane;dane" `
             src/samoloty_najw_zysk/__init__.py
 
-      - name: Upload Windows package
+      - name: Upload Windows .exe artifact
         uses: actions/upload-artifact@v4
         with:
-          name: windows-package
+          name: windows-exe
           path: dist/*.exe
 
   publish-release:

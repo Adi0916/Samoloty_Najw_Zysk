@@ -8,3 +8,11 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Exclude database
+*.db
+*.db-shm
+*.db-wal
+
+# Exclude .csv
+*.csv
