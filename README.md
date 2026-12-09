@@ -1,59 +1,35 @@
-# Samoloty – Największy Zysk
+# FlightOps BO2 v0.5
 
-Projekt realizowany w ramach przedmiotu **Badania Operacyjne 2 (BO2)** na kierunku Automatyka i Robotyka (Semestr 5). Celem programu jest wyznaczanie optymalnych tras lotniczych generujących największy zysk.
+Aplikacja desktopowa i CLI do optymalizacji 30-dniowego harmonogramu jednego samolotu. Projekt na przedmiot Badania Operacyjne 2 na AGH.
 
-## 📁 Struktura projektu (do updatu)
+## Aplikacja desktopowa
 
-```text
-Samoloty_Najw_Zysk/
-├── src/
-│   ├── dane/
-│   │   ├── lotniska.csv       # Baza wszystkich dostępnych lotnisk (pobrane dane)
-│   │   └── sciezka.py         # Przykładowa definicja trasy/ścieżki (wersja testowa)
-│   ├── gui/
-│   │   └── main_window.py     # Interfejs graficzny aplikacji (GUI)
-│   └── samoloty_najw_zysk/
-│       ├── __init__.py        # Główny punkt startowy programu (main)
-│       ├── models.py          # Definicje klas i struktur danych
-│       ├── validation.py
-│       └── calculations.py    # Funkcje obliczające parametry lotów
-├── pyproject.toml             # Konfiguracja projektu i lista zależności
-└── uv.lock                    # Plik blokady wersji pakietów
+Wymagany jest Python 3.10 lub nowszy. Zalecana wersja to 3.12.
+
+```bash
+uv sync --extra gui
+uv run samoloty-najw-zysk
 ```
 
-### Opis katalogów w `src/`: (do updatu)
+Zamiast uv można użyć `python -m pip install ".[gui]"` i uruchomić `samoloty-najw-zysk` w tym samym środowisku.
 
-* **`dane/`** – przechowuje zbiory danych wejściowych oraz testowe struktury tras. Plik `lotniska.csv` zawiera pełną listę dostępnych lotnisk, natomiast `sciezka.py` służy obecnie jako przykładowa implementacja ścieżki do testów.
-* **`gui/`** – moduł odpowiedzialny za warstwę wizualną oraz interfejs użytkownika (okna aplikacji, wizualizacja tras).
-* **`samoloty_najw_zysk/`** – główny pakiet aplikacji zawierający skrypt startowy (`__init__.py`), który spina logikę obliczeniową z interfejsem.
+1. Wprowadź bazę ICAO i od 2 do 30 lotnisk, w tym bazę.
+2. Wprowadź dane klienta OAuth2 [OpenSky](https://opensky-network.org/) w GUI lub ustaw zmienne `OPENSKY_CLIENT_ID` i `OPENSKY_CLIENT_SECRET`.
+3. Kliknij **Pobierz historię + wygeneruj model**. Program pobierze globalne okno z poprzedniego dnia od 08:00 do 10:00 UTC lub użyje danych z lokalnego cache.
+4. Wybierz metodę i kliknij **Optymalizuj**. Wynik pojawi się w tabeli i na mapie. Gdy mapa internetowa jest niedostępna, aplikacja pokazuje schemat tras. Harmonogram można zapisać jako plik CSV.
 
-## 🛠️ Wymagania
+Zapisany model można wczytać przez **Wczytaj ostatni kompletny model**. Przycisk **Otwórz folder modelu** przyjmuje folder zapisanego modelu z plikiem `parametry_ogolne.csv`. Dane OAuth2 pozostają w pamięci procesu.
 
-* **Python** (wersja zgodna z `.python-version`, zostanie automatycznie pobrana)
-* [**uv**](https://docs.astral.sh/uv/) – szybki menedżer pakietów i środowisk wirtualnych dla Pythona.
+## CLI
 
+```bash
+uv sync
+uv run flightops-cli prepare --hub EPWA --airports EPWA EPKK EDDF EHAM
+uv run flightops-cli solve --method all --out results
+```
 
-## 🚀 Uruchomienie projektu
+`prepare` odczytuje dane OAuth2 ze zmiennych środowiskowych. `solve` używa ostatniego kompletnego modelu lub modelu z folderu podanego przez `--data`. Dostępne metody to `profit_time` (konstrukcja zysk/czas), `heuristic` (heurystyka wielostartowa) i `exact` (programowanie dynamiczne).
 
-Wszystkie poniższe polecenia należy wykonywać w **głównym katalogu repozytorium** (`Samoloty_Najw_Zysk/`) – działa to identycznie na systemach **Windows, Linux oraz macOS**:
+## Dane
 
-1. **Pobranie zależności i utworzenie środowiska wirtualnego:**
-   ```bash
-   uv sync
-   ```
-   *(Komenda automatycznie pobierze odpowiednią wersję Pythona oraz zainstaluje wszystkie wymagane biblioteki w izolowanym środowisku `.venv`).*
-
-2. **Pobranie danych:**
-   ```bash
-   uv run src/sql/scheduler.py
-   ```
-
-3. **Utworzenie .csv:**
-     ```bash
-     uv run src/sql/queries.py
-     ```
-
-4. **Uruchomienie gui:**
-   ```bash
-   uv run src/samoloty_najw_zysk/__init__.py
-   ```
+Historia OpenSky wyznacza kierunki lotów i ich zaobserwowaną częstotliwość. Częstotliwość dobowa jest ekstrapolacją z dwugodzinnej próbki. Ceny i popyt wynikają z modelu projektowego. Cache oraz zapisane modele znajdują się domyślnie w `~/.flightops`. Katalog można wskazać przez `FLIGHTOPS_HOME`.

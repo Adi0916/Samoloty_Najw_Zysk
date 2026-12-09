@@ -14,5 +14,8 @@ wheels/
 *.db-shm
 *.db-wal
 
-# Exclude .csv
-*.csv
+# Local data and credentials
+.env
+*.sqlite3*
+.flightops/
+/results/

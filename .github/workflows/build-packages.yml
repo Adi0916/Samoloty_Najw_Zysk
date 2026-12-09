@@ -38,7 +38,7 @@ jobs:
 
       - name: Install dependencies and PyInstaller
         run: |
-          uv sync --frozen --no-dev
+          uv sync --frozen --extra gui --no-dev
           uv pip install --python .venv/bin/python pyinstaller
 
       - name: Build Linux binary with PyInstaller
@@ -47,7 +47,7 @@ jobs:
             --name "samoloty-najw-zysk" \
             --paths "src" \
             --collect-submodules "samoloty_najw_zysk" \
-            --collect-submodules "gui" \
+            --collect-submodules "gui" --collect-submodules "sql" --collect-submodules "dane" \
             --add-data "src/dane:dane" \
             src/samoloty_najw_zysk/__init__.py
 
@@ -119,7 +119,7 @@ jobs:
 
       - name: Install dependencies and PyInstaller
         run: |
-          uv sync --frozen --no-dev
+          uv sync --frozen --extra gui --no-dev
           uv pip install --python .venv/Scripts/python.exe pyinstaller
 
       - name: Build Windows .exe with PyInstaller
@@ -130,7 +130,7 @@ jobs:
             --name "samoloty-najw-zysk-${ver}" `
             --paths "src" `
             --collect-submodules "samoloty_najw_zysk" `
-            --collect-submodules "gui" `
+            --collect-submodules "gui" --collect-submodules "sql" --collect-submodules "dane" `
             --add-data "src/dane;dane" `
             src/samoloty_najw_zysk/__init__.py
 

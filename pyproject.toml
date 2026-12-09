@@ -1,24 +1,20 @@
 [project]
 name = "samoloty-najw-zysk"
-version = "0.1.0"
-description = "Add your description here"
+version = "0.5.0"
+description = "BO2: optymalizacja lotów na podstawie historii OpenSky"
 readme = "README.md"
-authors = [
-    { name = "Michał Skowron", email = "michal.290305.sk@gmail.com" }
-]
-requires-python = ">=3.14"
-dependencies = [
-    "airports-py>=3.1.0",
-    "pycountry>=26.2.16",
-    "pyqt6>=6.12.1",
-    "pyqt6-webengine>=6.140.1",
-    "requests>=2.34.2",
-    "schedule>=1.2.2",
-]
-
+authors = [{ name = "Michał Skowron", email = "michal.290305.sk@gmail.com" }]
+requires-python = ">=3.10"
+dependencies = ["requests>=2.31"]
+[project.optional-dependencies]
+gui = ["PyQt6>=6.6", "PyQt6-WebEngine>=6.6"]
 [project.scripts]
 samoloty-najw-zysk = "samoloty_najw_zysk:main"
-
+flightops-cli = "samoloty_najw_zysk.cli:main"
 [build-system]
-requires = ["uv_build>=0.12.21,<0.13.0"]
-build-backend = "uv_build"
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[tool.setuptools.packages.find]
+where = ["src"]
+[tool.setuptools.package-data]
+dane = ["lotniska_katalog.csv"]
