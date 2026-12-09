@@ -1,4 +1,4 @@
-#Walidacja danych tras wykorzystywanych w harmonogramie 
+#Walidacja danych tras wykorzystywanych w harmonogramie
 from .models import Route
 
 MAX_RANGE_KM = 6150

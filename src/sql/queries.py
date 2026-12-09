@@ -466,4 +466,4 @@ def export_model_dataset(
     return outputs
 
 if __name__ == "__main__":
-    export_model_dataset(hub_icao="EPWA", airport_limit=100)
+    export_model_dataset(hub_icao="EPWA", airport_limit=10)
