@@ -20,6 +20,46 @@ MODEL_PARAMS = {
     "fixed_crew_cost_pln": 450000,
 }
 
+PARAMETRY_HEADERS = [
+    "capacity",
+    "max_range_km",
+    "avg_speed_kmh",
+    "fuel_burn_lh",
+    "fuel_price_pln_l",
+    "slot_duration_h",
+    "horizon_slots",
+    "fixed_crew_cost_pln",
+]
+LOTNISKA_HEADERS = [
+    "icao_code",
+    "airport_name",
+    "type",
+    "country_name",
+    "latitude",
+    "longitude",
+    "is_hub",
+]
+TRASY_HEADERS = [
+    "origin_icao",
+    "dest_icao",
+    "distance_km",
+    "flight_time_h",
+    "flight_time_slots",
+    "fuel_cost",
+    "other_op_cost",
+]
+SLOTY_HEADERS = ["slot_id", "time_h", "day", "day_of_week", "hour_of_day"]
+POPYT_HEADERS = ["origin_icao", "dest_icao", "slot_id", "demand", "ticket_price"]
+ZYSK_HEADERS = [
+    "origin_icao",
+    "dest_icao",
+    "slot_id",
+    "served_pax",
+    "revenue",
+    "variable_cost",
+    "slot_profit",
+]
+
 
 def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     """Oblicza odległość po ortodromie (w km) pomiędzy dwoma punktami."""
@@ -30,6 +70,21 @@ def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
     a = math.sin(dphi / 2.0) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2.0) ** 2
     return 2.0 * r * math.atan2(math.sqrt(a), math.sqrt(1.0 - a))
+
+
+def _get_historical_route_counts() -> dict[tuple[str, str], int]:
+    """Pobiera z bazy liczbę historycznych lotów dla par (wylot, przylot)."""
+    with connect_db() as conn:
+        hist_rows = conn.execute("""
+            SELECT UPPER(TRIM(departure_airport_id)), UPPER(TRIM(arrival_airport_id)), COUNT(*)
+            FROM flight_data
+            WHERE departure_airport_id IS NOT NULL
+              AND arrival_airport_id IS NOT NULL
+              AND TRIM(departure_airport_id) != ''
+              AND TRIM(arrival_airport_id) != ''
+            GROUP BY 1, 2
+        """).fetchall()
+    return {(r[0], r[1]): int(r[2]) for r in hist_rows}
 
 
 def _write_csv(rows: list[dict], filename: str, fieldnames: list[str]) -> Path:
@@ -63,6 +118,7 @@ def get_lotniska(
     Zwraca przefiltrowany podzbiór lotnisk L z tabeli `airport` (połączonej z `country`)
     wraz z flagą `is_hub` (1 dla bazy l_0, 0 dla pozostałych lotnisk).
     """
+    hub_code = hub_icao.strip().upper()
     query = """
         SELECT
             a.icao_code,
@@ -82,8 +138,8 @@ def get_lotniska(
 
     if icao_filter:
         normalized = [code.strip().upper() for code in icao_filter if code and code.strip()]
-        if hub_icao.strip().upper() not in normalized:
-            normalized.append(hub_icao.strip().upper())
+        if hub_code not in normalized:
+            normalized.append(hub_code)
         placeholders = ", ".join(["?"] * len(normalized))
         query += f" AND UPPER(TRIM(a.icao_code)) IN ({placeholders})"
         params.extend(normalized)
@@ -91,10 +147,10 @@ def get_lotniska(
         placeholders = ", ".join(["?"] * len(airport_types))
         query += f" AND (a.type IN ({placeholders}) OR UPPER(TRIM(a.icao_code)) = ?)"
         params.extend(airport_types)
-        params.append(hub_icao.strip().upper())
+        params.append(hub_code)
 
-    query += "ORDER BY CASE WHEN UPPER(TRIM(a.icao_code)) = ? THEN 0 ELSE 1 END, RANDOM()"
-    params.append(hub_icao.strip().upper())
+    query += " ORDER BY CASE WHEN UPPER(TRIM(a.icao_code)) = ? THEN 0 ELSE 1 END, RANDOM()"
+    params.append(hub_code)
 
     if limit is not None:
         query += " LIMIT ?"
@@ -117,48 +173,43 @@ def get_lotniska(
             "country_name": str(r[3]).strip(),
             "latitude": round(lat, 6),
             "longitude": round(lon, 6),
-            "is_hub": 1 if icao == hub_icao.strip().upper() else 0,
+            "is_hub": 1 if icao == hub_code else 0,
         })
 
     return lotniska
 
 
 # 3. trasy.csv
-def get_trasy(lotniska: list[dict] | None = None) -> list[dict]:
+def get_trasy(
+    lotniska: list[dict] | None = None,
+    hist_counts: dict[tuple[str, str], int] | None = None,
+) -> list[dict]:
     """
     Wyznacza dopuszczalne odcinki lotów (a, b) spełniające d_ab <= max_range_km (6150 km).
     """
     if lotniska is None:
         lotniska = get_lotniska()
+    if hist_counts is None:
+        hist_counts = _get_historical_route_counts()
 
     max_range = float(MODEL_PARAMS["max_range_km"])
     avg_speed = float(MODEL_PARAMS["avg_speed_kmh"])
     slot_h = float(MODEL_PARAMS["slot_duration_h"])
     fuel_rate_pln_h = float(MODEL_PARAMS["fuel_burn_lh"]) * float(MODEL_PARAMS["fuel_price_pln_l"])  # 13920.0
 
-    with connect_db() as conn:
-        hist_rows = conn.execute("""
-            SELECT UPPER(TRIM(departure_airport_id)), UPPER(TRIM(arrival_airport_id)), COUNT(*)
-            FROM flight_data
-            WHERE departure_airport_id IS NOT NULL
-              AND arrival_airport_id IS NOT NULL
-              AND TRIM(departure_airport_id) != ''
-              AND TRIM(arrival_airport_id) != ''
-            GROUP BY 1, 2
-        """).fetchall()
-
-    hist_counts = {(r[0], r[1]): int(r[2]) for r in hist_rows}
     trasy: list[dict] = []
 
     for orig in lotniska:
+        o_code = orig["icao_code"]
+        o_lat = orig["latitude"]
+        o_lon = orig["longitude"]
+
         for dest in lotniska:
-            if orig["icao_code"] == dest["icao_code"]:
+            d_code = dest["icao_code"]
+            if o_code == d_code:
                 continue
 
-            dist_km = _haversine_km(
-                orig["latitude"], orig["longitude"],
-                dest["latitude"], dest["longitude"],
-            )
+            dist_km = _haversine_km(o_lat, o_lon, dest["latitude"], dest["longitude"])
             if dist_km <= 0.0 or dist_km > max_range:
                 continue
 
@@ -166,15 +217,14 @@ def get_trasy(lotniska: list[dict] | None = None) -> list[dict]:
             flight_time_slots = max(1, math.ceil(flight_time_h / slot_h))
             fuel_cost = fuel_rate_pln_h * flight_time_h
 
-            # Pozostałe koszty operacyjne trasy O_ab (opłaty lotniskowe, obsługa naziemna i czynnik trasy)
             dest_base_fee = 4500.0 if dest["type"] == "large_airport" else 2800.0
-            route_hist = hist_counts.get((orig["icao_code"], dest["icao_code"]), 0)
+            route_hist = hist_counts.get((o_code, d_code), 0)
             hist_mult = 1.0 + min(0.25, route_hist * 0.01)
             other_op_cost = (dest_base_fee + 1200.0 * flight_time_h) * hist_mult
 
             trasy.append({
-                "origin_icao": orig["icao_code"],
-                "dest_icao": dest["icao_code"],
+                "origin_icao": o_code,
+                "dest_icao": d_code,
                 "distance_km": round(dist_km, 2),
                 "flight_time_h": round(flight_time_h, 4),
                 "flight_time_slots": int(flight_time_slots),
@@ -213,32 +263,8 @@ def get_sloty() -> list[dict]:
     return sloty
 
 
-# 5. popyt_i_ceny.csv
-def get_popyt_i_ceny(
-    trasy: list[dict] | None = None,
-    sloty: list[dict] | None = None,
-) -> list[dict]:
-    """
-    Generuje dane rynkowe (demand n_{ab,s} oraz ticket_price p_{ab,s})
-    dla każdej pary (a, b) i każdego slotu s, bez brakujących wartości.
-    """
-    if trasy is None:
-        trasy = get_trasy()
-    if sloty is None:
-        sloty = get_sloty()
-
-    with connect_db() as conn:
-        hist_rows = conn.execute("""
-            SELECT UPPER(TRIM(departure_airport_id)), UPPER(TRIM(arrival_airport_id)), COUNT(*)
-            FROM flight_data
-            WHERE departure_airport_id IS NOT NULL
-              AND arrival_airport_id IS NOT NULL
-              AND TRIM(departure_airport_id) != ''
-              AND TRIM(arrival_airport_id) != ''
-            GROUP BY 1, 2
-        """).fetchall()
-    hist_map = {(r[0], r[1]): int(r[2]) for r in hist_rows}
-
+def _build_slot_multipliers(sloty: list[dict]) -> list[tuple[int, float]]:
+    """Wylicza raz mnożniki popytu/ceny dla każdego slotu."""
     slot_multipliers: list[tuple[int, float]] = []
     for sl in sloty:
         s_id = int(sl["slot_id"])
@@ -256,8 +282,25 @@ def get_popyt_i_ceny(
 
         dow_mult = 1.15 if dow in (1, 5, 7) else 0.95
         slot_multipliers.append((s_id, tod_mult * dow_mult))
+    return slot_multipliers
 
-    records: list[dict] = []
+
+# 5 & 6. Strumieniowe generatory (bez trzymania milionów wierszy w RAM)
+def iter_popyt_i_ceny(
+    trasy: list[dict] | None = None,
+    sloty: list[dict] | None = None,
+    hist_map: dict[tuple[str, str], int] | None = None,
+):
+    """Strumieniowo zwraca krotki (origin_icao, dest_icao, slot_id, demand, ticket_price)."""
+    if trasy is None:
+        trasy = get_trasy()
+    if sloty is None:
+        sloty = get_sloty()
+    if hist_map is None:
+        hist_map = _get_historical_route_counts()
+
+    slot_multipliers = _build_slot_multipliers(sloty)
+
     for tr in trasy:
         orig = tr["origin_icao"]
         dest = tr["dest_icao"]
@@ -270,28 +313,25 @@ def get_popyt_i_ceny(
         for s_id, mult in slot_multipliers:
             demand = max(0, int(round(base_demand * mult)))
             ticket_price = round(base_ticket_price * (0.85 + 0.20 * mult), 2)
-
-            records.append({
-                "origin_icao": orig,
-                "dest_icao": dest,
-                "slot_id": s_id,
-                "demand": demand,
-                "ticket_price": ticket_price,
-            })
-
-    return records
+            yield (orig, dest, s_id, demand, ticket_price)
 
 
-# 6. potencjalny_zysk.csv
+def get_popyt_i_ceny(
+    trasy: list[dict] | None = None,
+    sloty: list[dict] | None = None,
+) -> list[dict]:
+    """Zachowane dla kompatybilności (dla dużych zbiorów używaj export_model_dataset)."""
+    return [
+        dict(zip(POPYT_HEADERS, row))
+        for row in iter_popyt_i_ceny(trasy=trasy, sloty=sloty)
+    ]
+
+
 def get_potencjalny_zysk(
     trasy: list[dict] | None = None,
     popyt_i_ceny: list[dict] | None = None,
 ) -> list[dict]:
-    """
-    Oblicza wstępny zysk operacyjny lotu w slocie:
-    q = min(180, demand), revenue = q * ticket_price,
-    variable_cost = fuel_cost + other_op_cost, slot_profit = revenue - variable_cost.
-    """
+    """Zachowane dla kompatybilności (dla dużych zbiorów używaj export_model_dataset)."""
     if trasy is None:
         trasy = get_trasy()
     if popyt_i_ceny is None:
@@ -324,15 +364,9 @@ def get_potencjalny_zysk(
     return zysk_rows
 
 
-def validate_model_inputs(
-    lotniska: list[dict],
-    trasy: list[dict],
-    sloty: list[dict],
-    popyt: list[dict],
-) -> None:
-    """Weryfikuje kryteria akceptacji (klucze, zasięg <= 6150 km oraz kompletność popyt_i_ceny)."""
+def validate_base_inputs(lotniska: list[dict], trasy: list[dict], sloty: list[dict]) -> None:
+    """Weryfikuje klucze lotnisk/slotów oraz ograniczenie zasięgu <= 6150 km."""
     valid_icaos = {row["icao_code"] for row in lotniska}
-    valid_slots = {row["slot_id"] for row in sloty}
     max_range = float(MODEL_PARAMS["max_range_km"])
 
     for tr in trasy:
@@ -341,105 +375,95 @@ def validate_model_inputs(
         if float(tr["distance_km"]) > max_range:
             raise ValueError(f"Trasa przekracza zasięg {max_range} km: {tr}")
 
-    expected_keys = {
-        (tr["origin_icao"], tr["dest_icao"], sl["slot_id"])
-        for tr in trasy
-        for sl in sloty
-    }
-    seen_keys: set[tuple[str, str, int]] = set()
-
-    for row in popyt:
-        o = row.get("origin_icao")
-        d = row.get("dest_icao")
-        s = row.get("slot_id")
-        dem = row.get("demand")
-        price = row.get("ticket_price")
-
-        if not o or not d or s is None or dem is None or price is None:
-            raise ValueError(f"Wykryto brakującą wartość w popyt_i_ceny: {row}")
-        if o not in valid_icaos or d not in valid_icaos or s not in valid_slots:
-            raise ValueError(f"Niespójny klucz (a, b, s) w popyt_i_ceny: {(o, d, s)}")
-        if isinstance(price, float) and math.isnan(price):
-            raise ValueError(f"Wykryto NaN w ticket_price dla {(o, d, s)}")
-
-        seen_keys.add((o, d, s))
-
-    if seen_keys != expected_keys:
-        raise ValueError(
-            f"Niekompletny zbiór kombinacji (a, b, s): otrzymano {len(seen_keys)}, oczekiwano {len(expected_keys)}."
-        )
-
-    logging.info("Walidacja danych wejściowych zakończona sukcesem.")
+    expected_slots = list(range(int(MODEL_PARAMS["horizon_slots"])))
+    actual_slots = [int(sl["slot_id"]) for sl in sloty]
+    if actual_slots != expected_slots:
+        raise ValueError("Niespójny zakres slot_id w sloty.csv.")
 
 
 def export_model_dataset(
     hub_icao: str = "EPWA",
     icao_filter: list[str] | None = None,
-    airport_limit: int | None = 12,
-    include_potential_profit: bool = True,
+    airport_limit: int | None = 100,
 ) -> dict[str, Path]:
-    """Generuje komplet plików .csv w katalogu `src/dane/`."""
+    """
+    Generuje komplet plików .csv (w tym zawsze `potencjalny_zysk.csv`) w katalogu `src/dane/`
+    z niskim narzutem pamięci RAM: zapisuje `popyt_i_ceny.csv` oraz `potencjalny_zysk.csv`
+    strumieniowo w jednym przebiegu.
+    """
+    DANE_DIR.mkdir(parents=True, exist_ok=True)
+    hist_counts = _get_historical_route_counts()
+
     parametry = get_parametry_ogolne()
     lotniska = get_lotniska(hub_icao=hub_icao, icao_filter=icao_filter, limit=airport_limit)
-    trasy = get_trasy(lotniska=lotniska)
+    trasy = get_trasy(lotniska=lotniska, hist_counts=hist_counts)
     sloty = get_sloty()
-    popyt = get_popyt_i_ceny(trasy=trasy, sloty=sloty)
-    zysk = get_potencjalny_zysk(trasy=trasy, popyt_i_ceny=popyt)
 
-    validate_model_inputs(lotniska=lotniska, trasy=trasy, sloty=sloty, popyt=popyt)
+    validate_base_inputs(lotniska=lotniska, trasy=trasy, sloty=sloty)
 
     outputs: dict[str, Path] = {
-        "parametry_ogolne": _write_csv(
-            parametry,
-            "parametry_ogolne.csv",
-            [
-                "capacity",
-                "max_range_km",
-                "avg_speed_kmh",
-                "fuel_burn_lh",
-                "fuel_price_pln_l",
-                "slot_duration_h",
-                "horizon_slots",
-                "fixed_crew_cost_pln",
-            ],
-        ),
-        "lotniska": _write_csv(
-            lotniska,
-            "lotniska.csv",
-            ["icao_code", "airport_name", "type", "country_name", "latitude", "longitude", "is_hub"],
-        ),
-        "trasy": _write_csv(
-            trasy,
-            "trasy.csv",
-            [
-                "origin_icao",
-                "dest_icao",
-                "distance_km",
-                "flight_time_h",
-                "flight_time_slots",
-                "fuel_cost",
-                "other_op_cost",
-            ],
-        ),
-        "sloty": _write_csv(
-            sloty,
-            "sloty.csv",
-            ["slot_id", "time_h", "day", "day_of_week", "hour_of_day"],
-        ),
-        "popyt_i_ceny": _write_csv(
-            popyt,
-            "popyt_i_ceny.csv",
-            ["origin_icao", "dest_icao", "slot_id", "demand", "ticket_price"],
-        ),
-        "potencjalny_zysk": _write_csv(
-            zysk,
-            "potencjalny_zysk.csv",
-            ["origin_icao", "dest_icao", "slot_id", "served_pax", "revenue", "variable_cost", "slot_profit"],
-        )
+        "parametry_ogolne": _write_csv(parametry, "parametry_ogolne.csv", PARAMETRY_HEADERS),
+        "lotniska": _write_csv(lotniska, "lotniska.csv", LOTNISKA_HEADERS),
+        "trasy": _write_csv(trasy, "trasy.csv", TRASY_HEADERS),
+        "sloty": _write_csv(sloty, "sloty.csv", SLOTY_HEADERS),
     }
 
+    popyt_path = DANE_DIR / "popyt_i_ceny.csv"
+    zysk_path = DANE_DIR / "potencjalny_zysk.csv"
+    capacity = int(MODEL_PARAMS["capacity"])
+    slot_multipliers = _build_slot_multipliers(sloty)
+
+    expected_total = len(trasy) * len(slot_multipliers)
+    written_total = 0
+
+    with (
+        open(popyt_path, mode="w", newline="", encoding="utf-8-sig") as f_popyt,
+        open(zysk_path, mode="w", newline="", encoding="utf-8-sig") as f_zysk,
+    ):
+        w_popyt = csv.writer(f_popyt, delimiter=";")
+        w_zysk = csv.writer(f_zysk, delimiter=";")
+
+        w_popyt.writerow(POPYT_HEADERS)
+        w_zysk.writerow(ZYSK_HEADERS)
+
+        for tr in trasy:
+            orig = tr["origin_icao"]
+            dest = tr["dest_icao"]
+            dist = float(tr["distance_km"])
+            var_cost = round(float(tr["fuel_cost"]) + float(tr["other_op_cost"]), 2)
+
+            hist_bonus = min(60, hist_counts.get((orig, dest), 0) * 3)
+            base_demand = 95.0 + hist_bonus
+            base_ticket_price = 220.0 + 0.42 * dist
+
+            for s_id, mult in slot_multipliers:
+                demand = max(0, int(round(base_demand * mult)))
+                ticket_price = round(base_ticket_price * (0.85 + 0.20 * mult), 2)
+
+                if math.isnan(ticket_price):
+                    raise ValueError(f"Wykryto NaN w ticket_price dla {(orig, dest, s_id)}")
+
+                w_popyt.writerow((orig, dest, s_id, demand, ticket_price))
+                written_total += 1
+
+                served_pax = min(capacity, demand)
+                revenue = round(served_pax * ticket_price, 2)
+                slot_profit = round(revenue - var_cost, 2)
+                w_zysk.writerow((orig, dest, s_id, served_pax, revenue, var_cost, slot_profit))
+
+    if written_total != expected_total:
+        raise ValueError(
+            f"Niekompletny zbiór kombinacji (a, b, s): zapisano {written_total}, oczekiwano {expected_total}."
+        )
+
+    logging.info(f"Zapisano {written_total} wierszy -> {popyt_path}")
+    logging.info(f"Zapisano {written_total} wierszy -> {zysk_path}")
+
+    outputs["popyt_i_ceny"] = popyt_path
+    outputs["potencjalny_zysk"] = zysk_path
+
+    logging.info("Walidacja i eksport danych wejściowych zakończone sukcesem.")
     return outputs
 
-
 if __name__ == "__main__":
-    export_model_dataset(hub_icao="EPWA", airport_limit=30)
+    export_model_dataset(hub_icao="EPWA", airport_limit=100)
