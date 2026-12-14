@@ -1,43 +1,65 @@
-import requests
 import logging
-import os
-from requests.auth import HTTPBasicAuth
 
 import requests
-import os
-import logging
+
 
 BASE_URL = "https://opensky-network.org/api"
+LOGGER = logging.getLogger(__name__)
 
-def fetch_states(bbox=None):
 
-    url = f"{BASE_URL}/states/all"
+def fetch_states(
+    bbox: tuple[float, float, float, float] | None = None,
+) -> dict[str, object]:
     params = {}
-
-    if bbox and len(bbox) == 4:
-       params = {
+    if bbox is not None:
+        params = {
             "lamin": bbox[0],
             "lomin": bbox[1],
             "lamax": bbox[2],
-            "lomax": bbox[3]
+            "lomax": bbox[3],
         }
-    response = requests.get(url, params=params, timeout=20)
+
+    response = requests.get(
+        f"{BASE_URL}/states/all",
+        params=params,
+        timeout=20,
+    )
     response.raise_for_status()
+    payload = response.json()
+    if not isinstance(payload, dict):
+        raise ValueError("OpenSky zwróciło nieprawidłową odpowiedź ze stanami.")
+    return payload
 
-    return response.json()
+
+def fetch_current_states() -> list[list[object]]:
+    payload = fetch_states()
+    states = payload.get("states")
+    if states is None:
+        return []
+    if not isinstance(states, list) or any(
+        not isinstance(state, list) for state in states
+    ):
+        raise ValueError("OpenSky zwróciło nieprawidłową listę stanów samolotów.")
+    return states
 
 
-def fetch_all_flights(begin_ts, end_ts):
-    url = f"{BASE_URL}/flights/all"
-    params = {
-        "begin": int(begin_ts),
-        "end": int(end_ts)
-    }
-    response = requests.get(url, params=params, timeout=20)
+def fetch_all_flights(begin_ts: int, end_ts: int) -> list[dict]:
+    response = requests.get(
+        f"{BASE_URL}/flights/all",
+        params={"begin": int(begin_ts), "end": int(end_ts)},
+        timeout=20,
+    )
 
     if response.status_code == 404:
-        logging.warning(f"No flight data available for the period {begin_ts} - {end_ts}.")
+        LOGGER.info("Brak lotów w przedziale %s–%s.", begin_ts, end_ts)
         return []
     response.raise_for_status()
-    return response.json()
+
+    flights = response.json()
+    if not isinstance(flights, list) or any(
+        not isinstance(flight, dict) for flight in flights
+    ):
+        raise ValueError("OpenSky zwróciło nieprawidłową listę lotów.")
+    return flights
+
 
