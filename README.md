@@ -2,30 +2,36 @@
 
 Projekt realizowany w ramach przedmiotu **Badania Operacyjne 2 (BO2)** na kierunku Automatyka i Robotyka (Semestr 5). Celem programu jest wyznaczanie optymalnych tras lotniczych generujących największy zysk.
 
-## 📁 Struktura projektu (do updatu)
+## 📁 Struktura projektu
 
 ```text
 Samoloty_Najw_Zysk/
 ├── src/
 │   ├── dane/
-│   │   ├── lotniska.csv       # Baza wszystkich dostępnych lotnisk (pobrane dane)
+│   │   ├── lotniska.csv       # Surowe dane unikatowych lotnisk wybranych losowo
 │   │   └── sciezka.py         # Przykładowa definicja trasy/ścieżki (wersja testowa)
 │   ├── gui/
 │   │   └── main_window.py     # Interfejs graficzny aplikacji (GUI)
 │   └── samoloty_najw_zysk/
 │       ├── __init__.py        # Główny punkt startowy programu (main)
-│       ├── models.py          # Definicje klas i struktur danych
-│       ├── validation.py
-│       └── calculations.py    # Funkcje obliczające parametry lotów
+│       ├── models.py          # Modele lotnisk, tras i harmonogramu
+│       ├── data_loader.py     # CSV i dane OpenSky REST
+│       ├── calculations.py    # Ekonomia i popyt
+│       ├── validation.py      # Walidacja tras i harmonogramów
+│       ├── initial.py         # Konstrukcje rozwiązań początkowych
+│       ├── moves.py           # Ruchy lokalne i naprawa harmonogramu
+│       ├── search.py          # Przeszukiwanie lokalne
+│       ├── exact.py           # Solver referencyjny DP
+│       └── cli.py             # Uruchamianie obliczeń z terminala
 ├── pyproject.toml             # Konfiguracja projektu i lista zależności
 └── uv.lock                    # Plik blokady wersji pakietów
 ```
 
-### Opis katalogów w `src/`: (do updatu)
+### Opis katalogów w `src/`:
 
-* **`dane/`** – przechowuje zbiory danych wejściowych oraz testowe struktury tras. Plik `lotniska.csv` zawiera pełną listę dostępnych lotnisk, natomiast `sciezka.py` służy obecnie jako przykładowa implementacja ścieżki do testów.
+* **`dane/`** – przechowuje surowe dane wejściowe oraz testowe struktury tras. Plik `lotniska.csv` zawiera unikatowe lotniska wybrane losowo i posortowane alfabetycznie; jest przeznaczony do dalszego przetwarzania w `src/samoloty_najw_zysk/`. Plik `sciezka.py` służy obecnie jako przykładowa implementacja ścieżki do testów.
 * **`gui/`** – moduł odpowiedzialny za warstwę wizualną oraz interfejs użytkownika (okna aplikacji, wizualizacja tras).
-* **`samoloty_najw_zysk/`** – główny pakiet aplikacji zawierający skrypt startowy (`__init__.py`), który spina logikę obliczeniową z interfejsem.
+* **`samoloty_najw_zysk/`** – pakiet logiki modelu, optymalizacji oraz CLI; `__init__.py` uruchamia GUI.
 
 ## 🛠️ Wymagania
 
@@ -48,12 +54,19 @@ Wszystkie poniższe polecenia należy wykonywać w **głównym katalogu repozyto
    uv run src/sql/scheduler.py
    ```
 
-3. **Utworzenie .csv:**
+3. **Utworzenie CSV z surowymi danymi lotnisk:**
      ```bash
      uv run src/sql/queries.py
      ```
+   *(Polecenie tworzy tylko `src/dane/lotniska.csv`; nie generuje tras, slotów, popytu ani zysków.)*
 
-4. **Uruchomienie gui:**
+4. **Wyznaczenie harmonogramu lotów:**
+   ```bash
+   uv run python -m samoloty_najw_zysk.cli --method all
+   ```
+   *(Optymalizator wczytuje lotniska z `src/dane/lotniska.csv` i anonimowo pobiera bieżące stany z OpenSky REST API. Dopuszczalne kierunki tworzy ze wszystkich par w zasięgu 6150 km. Samoloty na ziemi w promieniu 10 km od lotnisk zwiększają bazowy popyt (do limitu modelu); dane API są bieżącą aktywnością, nie historią tras. Dostępne metody: `dp`, `heuristic` i `all`.)*
+
+5. **Uruchomienie GUI:**
    ```bash
    uv run src/samoloty_najw_zysk/__init__.py
    ```
