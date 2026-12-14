@@ -4,9 +4,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+from samoloty_najw_zysk.cli import OptimizationResult, write_results_csv
 from samoloty_najw_zysk.data_loader import build_problem
 from samoloty_najw_zysk.exact import solve_exact
-from samoloty_najw_zysk.models import Parameters
+from samoloty_najw_zysk.models import FlightSchedule, Parameters
 from samoloty_najw_zysk.moves import repair, shift_flight
 from samoloty_najw_zysk.validation import validate_route, validate_schedule
 from sql.api_client import fetch_current_states
@@ -99,6 +100,60 @@ class OptimizationTests(unittest.TestCase):
             schedule.flights[0].departure_slot - 1,
         )
         self.assertEqual(validate_schedule(shifted, problem), [])
+
+    def test_results_are_written_to_csv_with_summaries_and_flights(self) -> None:
+        problem = build_problem(
+            self.airports_csv,
+            parameters=Parameters(horizon_slots=50),
+            aircraft_states=self.aircraft_states,
+        )
+        exact = solve_exact(problem)
+        output_path = self.directory / "wynik_harmonogramu.csv"
+
+        write_results_csv(
+            [
+                OptimizationResult(
+                    method="dp",
+                    schedule=exact.schedule,
+                    operating_profit_grosz=exact.operating_profit_grosz,
+                ),
+                OptimizationResult(
+                    method="heuristic",
+                    schedule=FlightSchedule(),
+                    operating_profit_grosz=0,
+                    heuristic_start="empty",
+                ),
+            ],
+            problem,
+            output_path,
+        )
+
+        with output_path.open(encoding="utf-8-sig", newline="") as csv_file:
+            rows = list(csv.DictReader(csv_file))
+
+        summaries = [row for row in rows if row["record_type"] == "summary"]
+        flights = [row for row in rows if row["record_type"] == "flight"]
+        self.assertEqual([row["method"] for row in summaries], ["dp", "heuristic"])
+        self.assertEqual(len(flights), len(exact.schedule))
+        self.assertEqual(summaries[0]["flight_count"], str(len(exact.schedule)))
+        self.assertEqual(
+            summaries[0]["operating_profit_pln"],
+            f"{exact.operating_profit_grosz // 100}."
+            f"{exact.operating_profit_grosz % 100:02d}",
+        )
+        self.assertEqual(summaries[1]["flight_count"], "0")
+        self.assertEqual(summaries[1]["heuristic_start"], "empty")
+        self.assertEqual(flights[0]["origin_icao"], exact.schedule.flights[0].origin)
+        self.assertEqual(
+            int(flights[0]["arrival_slot"]),
+            exact.schedule.flights[0].departure_slot
+            + problem.routes[
+                (
+                    exact.schedule.flights[0].origin,
+                    exact.schedule.flights[0].destination,
+                )
+            ].duration_slots,
+        )
 
 
 class OpenSkyApiTests(unittest.TestCase):

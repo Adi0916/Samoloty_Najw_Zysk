@@ -1,16 +1,49 @@
 import argparse
+import csv
+from dataclasses import dataclass
+from pathlib import Path
 
 from .calculations import monthly_result_grosz
-from .data_loader import build_problem
+from .data_loader import DEFAULT_AIRPORTS_CSV, build_problem
 from .exact import solve_exact
 from .models import FlightSchedule, Problem
-from .search import SearchResult, optimize
+from .search import optimize
 
 
-def _format_money(grosz: int) -> str:
+OUTPUT_CSV_PATH = DEFAULT_AIRPORTS_CSV.with_name("wynik_harmonogramu.csv")
+CSV_FIELDS = (
+    "method",
+    "record_type",
+    "heuristic_start",
+    "flight_number",
+    "flight_count",
+    "operating_profit_pln",
+    "monthly_result_pln",
+    "hub_icao",
+    "airport_count",
+    "route_count",
+    "live_aircraft_state_count",
+    "origin_icao",
+    "destination_icao",
+    "departure_slot",
+    "departure_time",
+    "arrival_slot",
+    "arrival_time",
+)
+
+
+@dataclass(frozen=True)
+class OptimizationResult:
+    method: str
+    schedule: FlightSchedule
+    operating_profit_grosz: int
+    heuristic_start: str = ""
+
+
+def _format_money_for_csv(grosz: int) -> str:
     sign = "-" if grosz < 0 else ""
     whole, cents = divmod(abs(grosz), 100)
-    return f"{sign}{whole:,}".replace(",", " ") + f",{cents:02d} zł"
+    return f"{sign}{whole}.{cents:02d}"
 
 
 def _format_slot(slot: int, problem: Problem) -> str:
@@ -21,40 +54,54 @@ def _format_slot(slot: int, problem: Problem) -> str:
     return f"dzień {day + 1}, {minutes // 60:02d}:{minutes % 60:02d}"
 
 
-def _print_result(
-    label: str,
-    schedule: FlightSchedule,
-    operating_profit_grosz: int,
+def write_results_csv(
+    results: list[OptimizationResult],
     problem: Problem,
+    output_path: Path = OUTPUT_CSV_PATH,
 ) -> None:
-    print(f"\n{label}")
-    print(f"  Loty: {len(schedule)}")
-    print(f"  Wynik operacyjny F(X): {_format_money(operating_profit_grosz)}")
-    print(
-        "  Wynik po koszcie załogi Z(X): "
-        f"{_format_money(monthly_result_grosz(problem, schedule))}"
-    )
-    if not schedule.flights:
-        print("  Brak wykonalnych lotów kończących się powrotem do bazy.")
-        return
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with output_path.open("w", encoding="utf-8-sig", newline="") as csv_file:
+        writer = csv.DictWriter(csv_file, fieldnames=CSV_FIELDS)
+        writer.writeheader()
 
-    for index, flight in enumerate(schedule.flights, start=1):
-        route = problem.routes[(flight.origin, flight.destination)]
-        arrival_slot = flight.departure_slot + route.duration_slots
-        print(
-            f"  {index:>3}. {_format_slot(flight.departure_slot, problem)} "
-            f"{flight.origin} → {flight.destination}; "
-            f"lądowanie: {_format_slot(arrival_slot, problem)}"
-        )
-
-
-def _print_heuristic(result: SearchResult, problem: Problem) -> None:
-    _print_result(
-        f"Heurystyka lokalna (start: {result.start_name})",
-        result.schedule,
-        result.operating_profit_grosz,
-        problem,
-    )
+        for result in results:
+            writer.writerow(
+                {
+                    "method": result.method,
+                    "record_type": "summary",
+                    "heuristic_start": result.heuristic_start,
+                    "flight_count": len(result.schedule),
+                    "operating_profit_pln": _format_money_for_csv(
+                        result.operating_profit_grosz
+                    ),
+                    "monthly_result_pln": _format_money_for_csv(
+                        monthly_result_grosz(problem, result.schedule)
+                    ),
+                    "hub_icao": problem.hub,
+                    "airport_count": len(problem.airports),
+                    "route_count": len(problem.routes),
+                    "live_aircraft_state_count": problem.live_aircraft_states,
+                }
+            )
+            for index, flight in enumerate(result.schedule.flights, start=1):
+                route = problem.routes[(flight.origin, flight.destination)]
+                arrival_slot = flight.departure_slot + route.duration_slots
+                writer.writerow(
+                    {
+                        "method": result.method,
+                        "record_type": "flight",
+                        "heuristic_start": result.heuristic_start,
+                        "flight_number": index,
+                        "origin_icao": flight.origin,
+                        "destination_icao": flight.destination,
+                        "departure_slot": flight.departure_slot,
+                        "departure_time": _format_slot(
+                            flight.departure_slot, problem
+                        ),
+                        "arrival_slot": arrival_slot,
+                        "arrival_time": _format_slot(arrival_slot, problem),
+                    }
+                )
 
 
 def main() -> None:
@@ -77,36 +124,35 @@ def main() -> None:
     args = parser.parse_args()
 
     problem = build_problem(hub=args.hub)
-    print(
-        f"Lotniska: {len(problem.airports)}; możliwe kierunki w zasięgu: "
-        f"{len(problem.routes)}; baza: {problem.hub}; "
-        f"stany samolotów OpenSky: {problem.live_aircraft_states}."
-    )
-    if not problem.routes:
-        print("Brak par lotnisk spełniających ograniczenie zasięgu.")
-    elif not problem.outgoing[problem.hub]:
-        print(
-            "W pobranej próbce nie ma trasy wylotowej z bazy; "
-            "harmonogram zamknięty w bazie będzie pusty."
-        )
+    results: list[OptimizationResult] = []
 
     if args.method in {"dp", "all"}:
         exact = solve_exact(problem)
-        _print_result(
-            "Optimum programowania dynamicznego",
-            exact.schedule,
-            exact.operating_profit_grosz,
-            problem,
+        results.append(
+            OptimizationResult(
+                method="dp",
+                schedule=exact.schedule,
+                operating_profit_grosz=exact.operating_profit_grosz,
+            )
         )
 
     if args.method in {"heuristic", "all"}:
-        result = optimize(
+        heuristic = optimize(
             problem,
             iterations=args.iterations,
             neighbor_samples=args.samples,
             seed=args.seed,
         )
-        _print_heuristic(result, problem)
+        results.append(
+            OptimizationResult(
+                method="heuristic",
+                schedule=heuristic.schedule,
+                operating_profit_grosz=heuristic.operating_profit_grosz,
+                heuristic_start=heuristic.start_name,
+            )
+        )
+
+    write_results_csv(results, problem)
 
 
 if __name__ == "__main__":
