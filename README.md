@@ -7,6 +7,22 @@ Problem: jeden samolot startuje z bazy (domyślnie `EPWA`), wykonuje loty międz
 * **DP** (`exact.py`) – dokładny solver programowania dynamicznego (służy też jako wyrocznia w testach),
 * **heurystyka** (`search.py`) – lokalne przeszukiwanie z wieloma startami (`empty`, `farthest`, `profit_cost`, `profit_time`) i czterema operatorami sąsiedztwa (`shift`, `loop`, `detour`, `remove`).
 
+## 📦 Gotowe pliki do pobrania
+
+Gotową aplikację, bez uruchamiania projektu ze źródeł, można pobrać z zakładki **Releases** na GitHubie:
+
+👉 **https://github.com/Adi0916/Samoloty_Najw_Zysk/releases**
+
+W najnowszym wydaniu (sekcja *Assets*) dostępne są pliki dla poszczególnych systemów:
+
+| Plik | System | Instalacja / uruchomienie |
+|---|---|---|
+| `.exe` | Windows | Pobranie i uruchomienie pliku (instalator lub program, zależnie od wydania). |
+| `.deb` | Debian, Ubuntu i pochodne | `sudo apt install ./nazwa_pliku.deb` |
+| `.AppImage` | Większość dystrybucji Linuksa | `chmod +x nazwa_pliku.AppImage`, potem `./nazwa_pliku.AppImage` |
+
+Pliki są budowane dla konkretnych wydań, dlatego należy wybrać wydanie z najwyższym numerem wersji. Uruchamianie ze źródeł (poniżej) jest potrzebne tylko do pracy nad kodem, testów i eksperymentów.
+
 ## 📁 Struktura projektu
 
 ```text
@@ -39,17 +55,7 @@ Samoloty_Najw_Zysk/
 │   ├── conftest.py                  # Dodaje src/ do sys.path
 │   ├── helpers.py                   # make_problem(): Problem z tymczasowego CSV i zamrożonych stanów
 │   ├── test_optimization.py         # Testy integracyjne (CSV -> problem -> DP -> CSV, mock API)
-│   ├── test_unit_calculations.py    # Weryfikacja "ręczna": geometria, koszty, popyt, zysk, walidacja
-│   ├── test_exact_vs_bruteforce.py  # (planowany) DP kontra brute force, instancje o znanym optimum
-│   ├── test_invariants.py           # (planowany) niezmienniki: poprawność wyników, zysk heurystyki ≤ DP
-│   ├── test_edge_cases.py           # (planowany) przypadki skrajne i błędne dane
-│   └── test_nonfunctional.py        # (planowany) czas i pamięć w funkcji N i H
-├── experiments/                     # (planowany) eksperymenty obliczeniowe do sprawozdania
-│   ├── instances/                   # Pliki instancji testowych (CSV + stany + parametry)
-│   ├── generate_instances.py        # Generator instancji z seedem
-│   ├── run_experiments.py           # Runner: jeden wiersz = jedno uruchomienie
-│   ├── analyze.py                   # Tabele zbiorcze i wykresy
-│   └── results/                     # raw/, tables/, plots/
+│   └── test_unit_calculations.py    # Weryfikacja "ręczna": geometria, koszty, popyt, zysk, walidacja
 ├── pyproject.toml             # Konfiguracja projektu i lista zależności
 └── uv.lock                    # Plik blokady wersji pakietów
 ```
@@ -61,9 +67,10 @@ Samoloty_Najw_Zysk/
 * **`src/gui/`** – moduł odpowiedzialny za warstwę wizualną oraz interfejs użytkownika (okna aplikacji, wizualizacja tras).
 * **`src/samoloty_najw_zysk/`** – pakiet logiki modelu, optymalizacji oraz CLI; `__init__.py` uruchamia GUI.
 * **`tests/`** – testy automatyczne (poprawność implementacji, przypadki skrajne, złożoność).
-* **`experiments/`** – instancje testowe, skrypty eksperymentów i ich wyniki (materiał do rozdziału „Testy” sprawozdania).
 
 ## 🛠️ Wymagania
+
+*(Dotyczy uruchamiania ze źródeł. Gotowe pliki z sekcji „Gotowe pliki do pobrania” nie wymagają instalacji Pythona ani `uv`.)*
 
 * **Python** (wersja zgodna z `.python-version`, zostanie automatycznie pobrana)
 * [**uv**](https://docs.astral.sh/uv/) – szybki menedżer pakietów i środowisk wirtualnych dla Pythona.
@@ -103,7 +110,7 @@ Wszystkie poniższe polecenia należy wykonywać w **głównym katalogu repozyto
 
 ## 🧪 Testy
 
-Jednorazowo dodaj `pytest` jako zależność developerską (zapisze się w `pyproject.toml` i `uv.lock`):
+Jednorazowo należy dodać `pytest` jako zależność developerską (zapisze się w `pyproject.toml` i `uv.lock`):
 
 ```bash
 uv add --dev pytest
@@ -122,4 +129,3 @@ uv run pytest tests/test_unit_calculations.py -v  # jeden plik, szczegółowo
 |---|---|
 | `test_optimization.py` | Przepływ end-to-end na 3 lotniskach: CSV → problem → solver DP → zapis wyników; mock REST API OpenSky. |
 | `test_unit_calculations.py` | „Ręczna symulacja” na 2 lotniskach na równiku: dystans (haversine, antypody, ±180°), czas lotu w slotach, koszt, popyt, cena biletu, zysk, limit pojemności i bonusu aktywności, ręcznie ułożony cykl A→B→A, harmonogramy niepoprawne odrzucane przez walidator. |
-
