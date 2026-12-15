@@ -54,8 +54,10 @@ Samoloty_Najw_Zysk/
 ├── tests/
 │   ├── conftest.py                  # Dodaje src/ do sys.path
 │   ├── helpers.py                   # make_problem(): Problem z tymczasowego CSV i zamrożonych stanów
+│   ├── oracle.py                    # Wyrocznia: brute force, generator losowych lotnisk i stanów
 │   ├── test_optimization.py         # Testy integracyjne (CSV -> problem -> DP -> CSV, mock API)
-│   └── test_unit_calculations.py    # Weryfikacja "ręczna": geometria, koszty, popyt, zysk, walidacja
+│   ├── test_unit_calculations.py    # Weryfikacja "ręczna": geometria, koszty, popyt, zysk, walidacja
+│   └── test_exact_vs_bruteforce.py  # Instancje o znanym optimum oraz DP kontra brute force
 ├── pyproject.toml             # Konfiguracja projektu i lista zależności
 └── uv.lock                    # Plik blokady wersji pakietów
 ```
@@ -121,6 +123,7 @@ Uruchamianie:
 ```bash
 uv run pytest                                     # wszystkie testy
 uv run pytest tests/test_unit_calculations.py -v  # jeden plik, szczegółowo
+uv run pytest tests/test_exact_vs_bruteforce.py -v
 ```
 
 **Zakres testów:**
@@ -129,3 +132,4 @@ uv run pytest tests/test_unit_calculations.py -v  # jeden plik, szczegółowo
 |---|---|
 | `test_optimization.py` | Przepływ end-to-end na 3 lotniskach: CSV → problem → solver DP → zapis wyników; mock REST API OpenSky. |
 | `test_unit_calculations.py` | „Ręczna symulacja” na 2 lotniskach na równiku: dystans (haversine, antypody, ±180°), czas lotu w slotach, koszt, popyt, cena biletu, zysk, limit pojemności i bonusu aktywności, ręcznie ułożony cykl A→B→A, harmonogramy niepoprawne odrzucane przez walidator. |
+| `test_exact_vs_bruteforce.py` | Instancje ze znanym optimum liczonym ręcznie (jeden cykl, dwa cykle, same trasy nieopłacalne) oraz porównanie solvera DP z niezależnym brute force (`oracle.py`) na 48 losowych małych instancjach (2–4 lotnisk). |
