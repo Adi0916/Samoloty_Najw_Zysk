@@ -39,17 +39,7 @@ Samoloty_Najw_Zysk/
 │   ├── conftest.py                  # Dodaje src/ do sys.path
 │   ├── helpers.py                   # make_problem(): Problem z tymczasowego CSV i zamrożonych stanów
 │   ├── test_optimization.py         # Testy integracyjne (CSV -> problem -> DP -> CSV, mock API)
-│   ├── test_unit_calculations.py    # Weryfikacja "ręczna": geometria, koszty, popyt, zysk, walidacja
-│   ├── test_exact_vs_bruteforce.py  # (planowany) DP kontra brute force, instancje o znanym optimum
-│   ├── test_invariants.py           # (planowany) niezmienniki: poprawność wyników, zysk heurystyki ≤ DP
-│   ├── test_edge_cases.py           # (planowany) przypadki skrajne i błędne dane
-│   └── test_nonfunctional.py        # (planowany) czas i pamięć w funkcji N i H
-├── experiments/                     # (planowany) eksperymenty obliczeniowe do sprawozdania
-│   ├── instances/                   # Pliki instancji testowych (CSV + stany + parametry)
-│   ├── generate_instances.py        # Generator instancji z seedem
-│   ├── run_experiments.py           # Runner: jeden wiersz = jedno uruchomienie
-│   ├── analyze.py                   # Tabele zbiorcze i wykresy
-│   └── results/                     # raw/, tables/, plots/
+│   └── test_unit_calculations.py    # Weryfikacja "ręczna": geometria, koszty, popyt, zysk, walidacja
 ├── pyproject.toml             # Konfiguracja projektu i lista zależności
 └── uv.lock                    # Plik blokady wersji pakietów
 ```
@@ -61,7 +51,6 @@ Samoloty_Najw_Zysk/
 * **`src/gui/`** – moduł odpowiedzialny za warstwę wizualną oraz interfejs użytkownika (okna aplikacji, wizualizacja tras).
 * **`src/samoloty_najw_zysk/`** – pakiet logiki modelu, optymalizacji oraz CLI; `__init__.py` uruchamia GUI.
 * **`tests/`** – testy automatyczne (poprawność implementacji, przypadki skrajne, złożoność).
-* **`experiments/`** – instancje testowe, skrypty eksperymentów i ich wyniki (materiał do rozdziału „Testy” sprawozdania).
 
 ## 🛠️ Wymagania
 
