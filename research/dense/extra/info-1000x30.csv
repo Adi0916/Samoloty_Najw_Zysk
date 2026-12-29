@@ -1,0 +1,2 @@
+﻿case,airports,days,slots,routes,states,max_km,periods,build_ms,dp_ms,start_ms,dp_grosz,dp_flights,start_grosz,start_flights
+1000x30,1000,30,2880,999000,183,3490.7048,8,3595.3284,19378.5593,153.804,1568557742,169,1181140629,91

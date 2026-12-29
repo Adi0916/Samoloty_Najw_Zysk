@@ -12,6 +12,17 @@ Jeden samolot startuje z bazy (domyślnie `EPWA`), wykonuje loty między lotnisk
 
 [Raport PDF z wykresami](output/pdf/Master-SA.pdf) · [Dokumentacja w Markdown](docs/RAPORT.md) · [Dane i wyniki](research/sa)
 
+**Rozszerzone badanie pełnych grafów** obejmuje 100, 200, 500 i 1000 portów oraz horyzonty 1, 7 i 30 dni. [Aneks PDF](output/pdf/Siec-1000.pdf) · [Opis metod i wyników](docs/SIEC_GESTA.md) · [Tabele CSV](research/dense)
+
+Duże scenariusze działają w osobnym skrypcie z NumPy. Po przygotowaniu zależności skrypt korzysta z lokalnej kopii danych. Poniższe polecenia wykonują pełne badanie i sprawdzają wyniki. Krótszą próbę uruchomisz przez dodanie `--sizes 100 200 --days 1 7` do pierwszego polecenia. Weryfikacja `check_dense` wymaga pełnej serii głównej.
+
+```bash
+uv run --frozen --with numpy==2.5.5 python -m research.dense_bench
+uv run --frozen --with numpy==2.5.5 python -m research.check_dense
+```
+
+Wyniki nowych uruchomień znajdziesz w `results/dense`. Plik `research/dense/summary.csv` zawiera oryginalne pomiary dla 1200 prób. W `research/dense/extra` znajdziesz dodatkowe 4800 prób na przebieg dla miesiąca na 1000 lotniskach. Sieć obejmuje wszystkie kierunki mieszczące się w zasięgu, bez wymogu obserwacji rejsu na każdej trasie.
+
 Gałąź `codex/master-sa` bazuje na `670afa5`. Zachowuje model cen i popytu z mastera, GUI oraz format eksportu. SA uruchamia się z terminala. Wydania z GitHuba opisane niżej dotyczą projektu bazowego.
 
 ### Przykład bez pobierania danych z API

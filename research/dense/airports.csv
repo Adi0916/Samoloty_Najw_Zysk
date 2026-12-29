@@ -1,0 +1,1001 @@
+﻿icao_code,airport_name,type,latitude,longitude,ground_100,ground_200,ground_500,ground_1000
+EPWA,Warsaw Chopin Airport,large_airport,52.170906,20.973289,3,3,3,3
+EPKK,John Paul II Kraków-Balice International Airport,large_airport,50.075491,19.793744,0,0,0,0
+EGLL,London Heathrow Airport,large_airport,51.469603,-0.453566,13,13,13,13
+EDDF,Frankfurt Airport,large_airport,50.048952,8.573678,6,6,6,6
+EHAM,Amsterdam Airport Schiphol,large_airport,52.309069,4.763385,5,5,5,5
+LFPG,Paris-Charles De Gaulle Airport,large_airport,49.003196,2.567023,0,0,0,0
+LIRF,Leonardo da Vinci-Fiumicino Airport,large_airport,41.794594,12.250346,0,0,0,0
+LEMD,Madrid-Barajas Airport,large_airport,40.49027,-3.564479,3,3,0,0
+LOWW,Vienna International Airport,large_airport,48.11972,16.563583,11,11,11,11
+EKCH,Copenhagen Airport,large_airport,55.629053,12.647601,5,5,5,5
+DAAG,Houari Boumediene Airport,large_airport,36.697892,3.207136,0,0,0,0
+DTTA,Tunis-Carthage International Airport,large_airport,36.847621,10.21709,0,0,0,0
+EBBR,Brussels Airport,large_airport,50.89717,4.483602,2,2,2,1
+EBCI,Brussels South Charleroi Airport,large_airport,50.456697,4.451703,0,0,0,0
+EDDB,Berlin Brandenburg Airport,large_airport,52.364441,13.509853,2,2,2,2
+EDDC,Dresden International Airport,large_airport,51.124333,13.766082,0,0,0,0
+EDDH,Hamburg Airport,large_airport,53.631279,10.006414,5,5,5,5
+EDDK,Cologne Bonn Airport,large_airport,50.878363,7.122224,0,0,0,0
+EDDL,Dusseldorf International Airport,large_airport,51.278327,6.76558,1,1,1,1
+EDDM,Munich International Airport,large_airport,48.353005,11.790143,1,1,1,1
+EDDN,Nuremberg Airport,large_airport,49.494168,11.077062,0,0,0,0
+EDDP,Leipzig/Halle Airport,large_airport,51.420262,12.221202,0,0,0,0
+EDDS,Stuttgart Airport,large_airport,48.690732,9.193624,2,2,2,2
+EDDT,Berlin Tegel Airport,large_airport,52.5597,13.2877,0,0,0,0
+EDDV,Hannover Airport,large_airport,52.459254,9.694766,0,0,0,0
+EDDW,Bremen Airport,large_airport,53.052971,8.785352,0,0,0,0
+EDFH,Frankfurt - Hahn Airport,large_airport,49.948333,7.264167,0,0,0,0
+EETN,Tallinn Airport,large_airport,59.416622,24.798703,0,0,0,0
+EGAA,Belfast International Airport,large_airport,54.662397,-6.217616,0,0,0,0
+EGAC,George Best Belfast City Airport,large_airport,54.61452,-5.870215,0,0,0,0
+EGBB,Birmingham Airport,large_airport,52.452518,-1.733256,1,1,1,1
+EGCC,Manchester Airport,large_airport,53.362908,-2.273354,5,5,5,5
+EGCN,Doncaster Sheffield Airport,large_airport,53.47472,-1.00444,0,0,0,0
+EGGD,Bristol Airport,large_airport,51.386756,-2.710659,2,2,2,2
+EGGP,Liverpool John Lennon Airport,large_airport,53.337616,-2.854905,1,1,1,1
+EGGW,London Luton Airport,large_airport,51.879768,-0.376232,0,0,0,0
+EGKK,London Gatwick Airport,large_airport,51.150836,-0.177416,11,11,11,11
+EGLC,London City Airport,large_airport,51.50438,0.049365,0,0,0,0
+EGNM,Leeds Bradford Airport,large_airport,53.869339,-1.659985,0,0,0,0
+EGNT,Newcastle International Airport,large_airport,55.037062,-1.710629,1,1,1,1
+EGNX,East Midlands Airport,large_airport,52.825872,-1.330595,1,1,1,1
+EGPD,Aberdeen International Airport,large_airport,57.200253,-2.204186,0,0,0,0
+EGPF,Glasgow Airport,large_airport,55.864213,-4.431782,0,0,0,0
+EGPH,Edinburgh Airport,large_airport,55.948143,-3.364177,0,0,0,0
+EGSS,London Stansted Airport,large_airport,51.889267,0.262703,0,0,0,0
+EHEH,Eindhoven Airport,large_airport,51.457953,5.391795,0,0,0,0
+EHRD,Rotterdam The Hague Airport,large_airport,51.948949,4.433606,1,1,1,1
+EIDW,Dublin International Airport,large_airport,53.42728,-6.24357,9,9,9,9
+EINN,Shannon Airport,large_airport,52.69248,-8.92039,0,0,0,0
+EKBI,Billund Airport,large_airport,55.747382,9.147874,0,0,0,0
+EKYT,Aalborg Airport,large_airport,57.086551,9.872241,0,0,0,0
+ELLX,Luxembourg Airport,large_airport,49.631113,6.209539,0,0,0,0
+ENCN,Kristiansand Airport,large_airport,58.202549,8.073732,1,1,1,1
+ENTO,Torp Sandefjord Airport,large_airport,59.178087,10.251807,0,0,0,0
+ENZV,Stavanger Airport Sola,large_airport,58.882149,5.629197,1,1,1,1
+EPGD,Gdansk Lech Walesa Airport,large_airport,54.380979,18.468654,0,0,0,0
+EPKT,Katowice Airport,large_airport,50.470833,19.074029,0,0,0,0
+EPPO,Poznan–Lawica Airport,large_airport,52.414327,16.828845,1,1,1,1
+EPWR,Wroclaw Airport,large_airport,51.104822,16.899403,0,0,0,0
+ESGG,Goteborg Landvetter Airport,large_airport,57.666643,12.294878,0,0,0,0
+ESMS,Malmo Airport,large_airport,55.538759,13.363727,0,0,0,0
+ESSA,Stockholm Arlanda Airport,large_airport,59.649818,17.930364,0,0,0,0
+ESSB,Bromma Stockholm Airport,large_airport,59.35566,17.946079,0,0,0,0
+EVRA,Riga International Airport,large_airport,56.92208,23.979806,0,0,0,0
+EYVI,Vilnius International Airport,large_airport,54.643079,25.279605,1,1,1,1
+LBBG,Bourgas Airport,large_airport,42.56745,27.515544,0,0,0,0
+LBSF,Sofia International Airport,large_airport,42.688342,23.414431,0,0,0,0
+LBWN,Varna Airport,large_airport,43.237258,27.829096,0,0,0,0
+LDZA,Zagreb International Airport,large_airport,45.733242,16.061519,0,0,0,0
+LEAL,Alicante-Elche Airport,large_airport,38.287098,-0.557381,0,0,0,0
+LEBB,Bilbao Airport,large_airport,43.305535,-2.905808,0,0,0,0
+LEBL,Josep Tarradellas Barcelona-El Prat Airport,large_airport,41.303027,2.07593,9,9,9,9
+LEIB,Ibiza Airport,large_airport,38.876595,1.367803,0,0,0,0
+LEMG,Malaga Airport,large_airport,36.675181,-4.489616,0,0,0,0
+LEMH,Menorca Airport,large_airport,39.86503,4.224099,0,0,0,0
+LEPA,Palma de Mallorca Airport,large_airport,39.547654,2.730388,0,0,0,0
+LEST,Santiago De Compostela Airport,large_airport,42.897317,-8.420327,0,0,0,0
+LEVC,Valencia Airport,large_airport,39.491792,-0.473475,1,1,1,1
+LEZL,Seville Airport,large_airport,37.423476,-5.900136,0,0,0,0
+LFBD,Bordeaux Airport,large_airport,44.83102,-0.70217,1,1,1,1
+LFBO,Toulouse-Blagnac Airport,large_airport,43.630071,1.374321,8,8,8,8
+LFLL,Lyon Saint-Exupery Airport,large_airport,45.721426,5.080334,3,3,3,3
+LFML,Marseille Provence Airport,large_airport,43.44178,5.222137,1,1,1,1
+LFMN,Nice Cote D'Azur Airport,large_airport,43.660488,7.205232,1,1,1,1
+LFMT,Montpellier Mediterranee Airport,large_airport,43.57843,3.959174,0,0,0,0
+LFOB,Paris Beauvais Airport,large_airport,49.459488,2.110815,0,0,0,0
+LFPO,Paris Orly Airport,large_airport,48.728283,2.3597,8,8,8,8
+LFQQ,Lille Airport,large_airport,50.572047,3.106067,0,0,0,0
+LFRS,Nantes Atlantique Airport,large_airport,47.157623,-1.601402,0,0,0,0
+LFST,Strasbourg Airport,large_airport,48.544877,7.627674,0,0,0,0
+LGAV,Athens International Airport,large_airport,37.93635,23.946486,5,5,5,5
+LGTS,Thessaloniki Airport Makedonia,large_airport,40.520833,22.972222,0,0,0,0
+LHBP,Budapest Airport,large_airport,47.433037,19.261621,3,3,3,3
+LIBD,Bari International Airport-Karol Wojtyla,large_airport,41.133881,16.76391,0,0,0,0
+LIBR,Brindisi - Salento Airport,large_airport,40.657995,17.939053,0,0,0,0
+LICC,Catania-Fontanarossa Airport,large_airport,37.470663,15.065877,0,0,0,0
+LICJ,Palermo-Punta Raisi Airport,large_airport,38.186525,13.104779,0,0,0,0
+LIMC,Milano Malpensa Airport,large_airport,45.627405,8.71237,3,3,3,3
+LIME,Orio al Serio International Airport,large_airport,45.665315,9.698713,0,0,0,0
+LIMF,Turin Airport,large_airport,45.191455,7.643049,2,2,2,2
+LIMJ,Genoa Cristoforo Colombo Airport,large_airport,44.415066,8.85081,,0,0,0
+LIML,Milano Linate Airport,large_airport,45.460958,9.279157,,5,5,5
+LIPE,Guglielmo Marconi Airport,large_airport,44.529268,11.293289,,0,0,0
+LIPX,Valerio Catullo Airport,large_airport,45.40233,10.906796,,0,0,0
+LIPZ,Venice Marco Polo Airport,large_airport,45.502285,12.337947,,0,0,0
+LIRA,Rome Ciampino Giovan Battista Pastine Airport,large_airport,41.799065,12.590987,,1,1,1
+LIRN,Naples International Airport,large_airport,40.886111,14.291667,,0,0,0
+LIRP,Pisa International Airport,large_airport,43.698713,10.399915,,0,0,0
+LIRQ,"Florence Airport, Peretola",large_airport,43.802126,11.201989,,0,0,0
+LJLJ,Ljubljana Joze Pucnik Airport,large_airport,46.23102,14.454972,,0,0,0
+LKPR,Vaclav Havel Airport Prague,large_airport,50.106188,14.266638,,3,3,3
+LOWG,Graz Airport,large_airport,46.996157,15.443228,,0,0,0
+LOWS,Salzburg Airport,large_airport,47.791226,12.997331,,0,0,0
+LPFR,Faro Airport,large_airport,37.020646,-7.968545,,0,0,0
+LPPR,Porto Airport,large_airport,41.237774,-8.670272,,0,0,0
+LQSA,Sarajevo International Airport,large_airport,43.826687,18.336065,,0,0,0
+LROP,Bucharest Henri Coanda International Airport,large_airport,44.571155,26.077063,,0,0,0
+LSGG,Geneve Airport,large_airport,46.229634,6.105774,,0,0,0
+LSZH,Zurich Airport,large_airport,47.450604,8.561746,,17,17,17
+LTBJ,Izmir Adnan Menderes Airport,large_airport,38.294403,27.147594,,0,0,0
+LTBS,Dalaman Airport,large_airport,36.717336,28.787155,,0,0,0
+LTFE,Milas-Bodrum Airport,large_airport,37.243952,27.672781,,0,0,0
+LTFJ,Sabiha Gokcen International Airport,large_airport,40.904676,29.309188,,0,0,0
+LTFM,Istanbul Airport,large_airport,41.259899,28.7427334,,2,2,2
+LWSK,Skopje International Airport,large_airport,41.960559,21.625757,,0,0,0
+LXGB,North Front Airport,large_airport,36.153763,-5.349271,,0,0,0
+LYBE,Belgrad Nikola Tesla Airport,large_airport,44.819444,20.306944,,3,3,3
+LYPG,Podgorica Airport,large_airport,42.368023,19.246024,,0,0,0
+LZIB,Bratislava Airport,large_airport,48.170017,17.199799,,2,2,2
+UMMS,Minsk National Airport,large_airport,53.889725,28.032442,,0,0,0
+EDKI,Betzdorf-Kirchen,medium_airport,50.830556,7.975,,0,0,0
+LFMX,St Auban,medium_airport,44.15,6.063889,,0,0,0
+LJMB,Maribor Edvard Rusjan Airport,medium_airport,46.478502,15.686741,,0,0,0
+LEBA,Cordoba Airport,medium_airport,37.841111,-4.847222,,0,0,0
+LOLU,Gmunden-Laakirchen,medium_airport,47.963889,14.008333,,0,0,0
+LIMW,Corrado Gex Airport,medium_airport,45.738611,7.3625,,0,0,0
+LFKG,Alzitone,medium_airport,42.1,9.419444,,0,0,0
+LIAF,Foligno,medium_airport,43.072222,12.802778,,0,0,0
+LGSR,Santorini International Airport,medium_airport,36.404262,25.475983,,0,0,0
+LETL,Teruel,medium_airport,40.411944,-1.2175,,0,0,0
+EYSE,Seduva,medium_airport,55.7463989,23.8047009,,0,0,0
+EGXD,Dishforth Army Airfield,medium_airport,54.171667,-1.455313,,0,0,0
+EBZW,Zwartberg,medium_airport,51.144444,5.574879,,0,0,0
+LOGK,Kapfenberg,medium_airport,47.533333,15.447222,,0,0,0
+LSPV,Wangen-Lachen,medium_airport,47.247222,8.875,,0,0,0
+EDTW,Winzeln-Schramberg,medium_airport,48.395,8.54,,0,0,0
+EIMH,Athboy Aerodrome,medium_airport,53.637778,-6.878611,,0,0,0
+LIPA,Aviano Air Base,medium_airport,46.033333,12.6,,0,0,0
+EKVB,Viborg,medium_airport,56.5,9.491667,,0,0,0
+EGAB,Enniskillen/St Angelo Airport,medium_airport,54.35,-7.633333,,0,0,0
+ESSP,Norrkoping Airport,medium_airport,58.583296,16.232393,,0,0,0
+ESGM,Oresten,medium_airport,57.555556,12.663889,,0,0,0
+LFQC,Croismare,medium_airport,48.697222,6.633333,,0,0,0
+LFGN,Le Monial,medium_airport,46.477778,4.15,,0,0,0
+EPIW,Iwonicz,medium_airport,49.729056,21.824111,,0,0,0
+LIAQ,Aquino Mil,medium_airport,41.505556,13.738889,,0,0,0
+LTBR,Yenisehir Airport,medium_airport,40.255767,29.544743,,0,0,0
+EPZA,Mokre,medium_airport,50.718083,23.242556,,0,0,0
+LFCZ,Mimizan,medium_airport,44.269444,-1.283425,,0,0,0
+LFDK,Soulac Sur Mer,medium_airport,45.6,-1.2204,,0,0,0
+EGUW,Wattisham Army,medium_airport,52.223333,1.008406,,0,0,0
+EGUB,RAF Benson,medium_airport,51.633333,-1.083333,,0,0,0
+EDAP,Cottbus-Neuhausen,medium_airport,51.698333,14.481667,,0,0,0
+LFLW,Aurillac Airport,medium_airport,44.8975,2.418056,,0,0,0
+LTAY,Cardak Airport,medium_airport,37.787222,29.703333,,0,0,0
+LOKN,Notsch/Im Gailtal,medium_airport,46.711111,13.741667,,0,0,0
+LFMV,Avignon-Caumont Airport,medium_airport,43.906542,4.902082,,0,0,0
+EGHY,Truro Airport,medium_airport,50.278009,-5.13818,,0,0,0
+LIDH,Thiene,medium_airport,45.75,11.616667,,0,0,0
+EBGB,Grimbergen,medium_airport,50.947561,4.39494,,0,0,0
+LEAM,Almeria Airport,medium_airport,36.847984,-2.371873,,0,0,0
+LFLC,Clermont-Ferrand Auvergne Airport,medium_airport,45.789051,3.159323,,0,0,0
+EDPT,Gerstetten,medium_airport,48.672222,10.172222,,0,0,0
+LKVY,Vyskov,medium_airport,49.302778,17.102778,,0,0,0
+EDXT,Hof Altona,medium_airport,54.078333,10.831667,,0,0,0
+EDCE,Eggersdorf,medium_airport,52.591667,14.083333,,0,0,0
+LOAD,Voltendorf,medium_airport,48.261111,15.625,,0,0,0
+LEGR,Granada Airport,medium_airport,37.184728,-3.776954,,0,0,0
+EVRS,Spilve,medium_airport,56.991111,24.075,,0,0,0
+ETWM,Meppen,medium_airport,52.781667,7.413333,,0,0,0
+LJPZ,Portoroz Airport,medium_airport,45.474521,13.616055,,0,0,0
+LFAT,Le Touquet Airport,medium_airport,50.514775,1.627071,,0,0,0
+EHDR,Drachten,medium_airport,53.130556,6.241667,,0,0,0
+EGLS,Old Sarum,medium_airport,51.238889,-1.793358,,0,0,0
+LFLR,St Rambert D'Albon,medium_airport,45.311111,4.910248,,0,0,0
+EGQK,RAF Kinloss,medium_airport,57.6494,-3.56064,,0,0,0
+LSGB,Bex,medium_airport,46.333333,7.013889,,0,0,0
+EHAL,Ameland,medium_airport,53.466667,5.772222,,0,0,0
+LFSK,Vauclerc,medium_airport,48.733333,4.692524,,0,0,0
+LELO,Agoncillo Airport,medium_airport,42.456944,-2.323611,,0,0,0
+LFDL,Loudun,medium_airport,47.072222,0.114019,,0,0,0
+LOLF,Freistadt,medium_airport,48.652778,14.497222,,0,0,0
+LFCB,Bagneres De Luchon,medium_airport,42.8,0.601606,,0,0,0
+EELU,Lyckholm Airfield,medium_airport,59.0225,23.576667,,0,0,0
+LKSU,Sumperk,medium_airport,50.055556,17.027778,,0,0,0
+LTBE,Bursa Yunuseli Airport,medium_airport,40.234444,29.009722,,0,0,0
+EKSV,Skive Airport,medium_airport,56.566667,9.033333,,0,0,0
+EDQM,Hof–Plauen Airport,medium_airport,50.289167,11.862222,,0,0,0
+EGNC,Carlisle Airport,medium_airport,54.936667,-2.809444,,0,0,0
+LDZD,Zadar Airport,medium_airport,44.097778,15.356667,,0,0,0
+LFFV,Mereau,medium_airport,47.297222,2.068378,,,0,0
+EBST,Sint-Truiden/Brustem,medium_airport,50.791944,5.201667,,,0,0
+EDMK,Durach,medium_airport,47.786111,10.394444,,,0,0
+EGJJ,Jersey Airport,medium_airport,49.205297,-2.194344,,,0,0
+ETHL,Laupheim Army,medium_airport,48.251667,10.001667,,,0,0
+EGSH,Norwich International Airport,medium_airport,52.669534,1.276782,,,0,0
+LGKV,Kavala International Airport,medium_airport,40.912994,24.619675,,,0,0
+EDVI,Hoxter-Holzminden,medium_airport,51.863889,9.483333,,,0,0
+EDAK,Grossenhain,medium_airport,51.369444,13.605556,,,0,0
+LFBI,Poitiers-Biard Airport,medium_airport,46.586111,0.306389,,,0,0
+EIDL,Donegal Airport,medium_airport,55.041667,-8.340278,,,0,0
+LFRZ,Montoir Airport,medium_airport,47.312047,-2.153864,,,0,0
+LDPN,Unije,medium_airport,44.766667,14.394444,,,0,0
+ETNT,Wittmundhafen Ab,medium_airport,53.678333,7.673333,,,0,0
+EICK,Cork Airport,medium_airport,51.849107,-8.489847,,,0,0
+LFKM,St Galmier,medium_airport,45.672222,4.358333,,,0,0
+ESMJ,Kagerod,medium_airport,56.1,13.083333,,,0,0
+LIRM,Grazzanise Mil,medium_airport,41.169444,14.227778,,,0,0
+EDHO,Ahrenlohe Airport,medium_airport,53.699022,9.744995,,,0,0
+EDVC,Arloh,medium_airport,52.744444,10.180556,,,0,0
+LFQS,Vitry En Artois,medium_airport,50.383333,3.082513,,,0,0
+LFBZ,Biarritz - Anglet - Bayonne Airport,medium_airport,43.472416,-1.531242,,,0,0
+LFLT,Domerat,medium_airport,46.386111,2.624147,,,0,0
+EGKH,Headcorn,medium_airport,51.219444,0.716197,,,0,0
+EPWK,Kruszyn,medium_airport,52.596167,19.154944,,,0,0
+LIPB,Bolzano Airport,medium_airport,46.462444,11.330511,,,0,0
+EDAG,Grossruckerswalde,medium_airport,50.738889,13.213889,,,0,0
+ETAR,Ramstein Air Base,medium_airport,49.441015,7.589789,,,0,0
+LFSH,Haguenau,medium_airport,48.927778,7.852778,,,0,0
+EGXH,RAF Honington,medium_airport,52.35,0.766667,,,0,0
+LOLW,Wels,medium_airport,48.316667,14.083333,,,0,0
+ETHF,Fritzlar Air Base,medium_airport,51.116667,9.266667,,,0,0
+EPSD,Dabie,medium_airport,53.471139,14.63775,,,0,0
+EHND,Numansdorp Airfield,medium_airport,51.753056,4.455278,,,0,0
+EVPA,Ikshkile,medium_airport,56.81564,24.525,,,0,0
+EGTW,Oaksey Park,medium_airport,51.766667,-2.131403,,,0,0
+ENHD,Haugesund Airport,medium_airport,59.344763,5.215903,,,0,0
+LFIH,Chalais,medium_airport,45.280556,0.019423,,,0,0
+LFHO,Vals-Lanas Airport,medium_airport,44.666667,4.7,,,0,0
+LDDU,Dubrovnik Airport,medium_airport,42.560718,18.260617,,,0,0
+EPLK,Lask Airbase,medium_airport,51.5516,19.1791,,,0,0
+LIRS,Baccarini Airport,medium_airport,42.761944,11.070556,,,0,0
+LROD,Oradea Airport,medium_airport,47.0275,21.903056,,,0,0
+LIPC,Cervia Mil,medium_airport,44.3,12.383333,,,0,0
+EGHA,Compton-Abbas,medium_airport,50.975,-2.188699,,,0,0
+LFCK,Mazamet Airport,medium_airport,43.555833,2.284167,,,0,0
+LFIL,Rion Des Landes,medium_airport,44.058333,-1.094349,,,0,0
+EGNF,Netherthorpe,medium_airport,53.319444,-1.312073,,,0,0
+ESSV,Visby Airport,medium_airport,57.660447,18.338154,,,0,0
+LEMO,Moron Air Base,medium_airport,37.169797,-5.611906,,,0,0
+LRTM,Targu Mures Airport,medium_airport,46.533333,24.533333,,,0,0
+EPBY,Bydgoszcz Ignacy Jan Paderewski Airport,medium_airport,53.096667,17.978611,,,0,0
+EPRA,Warsaw Radom Airport,medium_airport,51.389167,21.213611,,,0,0
+EDTS,Schwenningen Am Neckar,medium_airport,48.206667,8.613333,,,0,0
+EDMA,Augsburg Airport,medium_airport,48.425278,10.931667,,,0,0
+EDCU,Gustrow Airport,medium_airport,53.805027,12.231092,,,0,0
+LIDF,Fano,medium_airport,43.902778,13.127778,,,0,0
+LFIR,Montgey,medium_airport,43.613889,2.102755,,,0,0
+LGRD,Maritsa,medium_airport,36.391667,28.127778,,,0,0
+EDNV,Vogtareuth,medium_airport,48.06,12.246667,,,0,0
+LEXJ,Santander Airport,medium_airport,43.423086,-3.824453,,,0,0
+EDQI,Lauf-Lillinghof,medium_airport,49.647222,11.288889,,,0,0
+EPPK,Kobylnica,medium_airport,52.438861,17.140028,,,0,0
+EDHW,Wahlstedt,medium_airport,53.986667,10.286667,,,0,0
+LIBG,Taranto-Grottaglie Airport,medium_airport,40.517778,17.401944,,,0,0
+LYNI,Nis Constantine the Great Airport,medium_airport,43.33717,21.86548,,,0,0
+LFHC,Meximieux,medium_airport,45.897222,5.219646,,,0,0
+EBUL,Ursel Air Base,medium_airport,51.145641,3.492453,,,0,0
+LILH,Rivanazzano,medium_airport,45.047222,9.1,,,0,0
+ESDF,Kallinge Airport,medium_airport,56.258333,15.261111,,,0,0
+EDCI,Klix,medium_airport,51.336667,14.565,,,0,0
+EHLW,Leeuwarden Air Base,medium_airport,53.25,5.8,,,0,0
+LIRG,Guidonia Mil,medium_airport,42.052778,12.808333,,,0,0
+LTFD,Balikesir Koca Seyit Airport,medium_airport,39.549267,27.011319,,,0,0
+LSMA,Alpnach Mil,medium_airport,47.038889,8.291667,,,0,0
+LTFB,Selcuk-Efes,medium_airport,37.961111,27.477778,,,0,0
+EYPI,Panevezys/Istra,medium_airport,55.82815,24.35713,,,0,0
+EGOQ,Mona Ab,medium_airport,53.338333,-4.43,,,0,0
+LRTR,Timisoara Traian Vuia International Airport,medium_airport,45.809924,21.32012,,,0,0
+EPMO,Warsaw-Modlin Airport,medium_airport,52.451111,20.651667,,,0,0
+LFEG,Argenton Sur Creuse,medium_airport,46.719444,1.6272,,,0,0
+ETIH,Hohenfels Aaf,medium_airport,49.216667,11.866667,,,0,0
+LICA,Lamezia Terme International Airport,medium_airport,38.910015,16.244972,,,0,0
+EPZR,Zar,medium_airport,49.810583,19.230306,,,0,0
+LFDW,Chauvigny,medium_airport,46.586111,0.727656,,,0,0
+EDAC,Altenburg Nobitz Airport,medium_airport,50.981945,12.506389,,,0,0
+LFLS,Grenoble-Isere Airport,medium_airport,45.359832,5.332019,,,0,0
+EGBD,Derby,medium_airport,52.947222,-1.6272,,,0,0
+EDER,Wasserkuppe,medium_airport,50.4988899,9.9538889,,,0,0
+LKNM,Nove Mesto,medium_airport,50.491667,16.236111,,,0,0
+EGAE,City of Derry Airport,medium_airport,55.040986,-7.156924,,,0,0
+EGLK,Blackbushe Airport,medium_airport,51.333333,-0.85,,,0,0
+LFIY,St Denis Du Pin,medium_airport,46.113889,-0.601606,,,0,0
+LSMD,Dubendorf Airbase,medium_airport,47.400448,8.650445,,,0,0
+LFDC,Marcillac,medium_airport,45.344444,-0.472117,,,0,0
+EBAV,Avernas-le-Bauduin,medium_airport,50.706667,5.068056,,,0,0
+ESTT,Vellinge,medium_airport,55.394444,13.025,,,0,0
+EBKT,Kortrijk Airport,medium_airport,50.817222,3.201667,,,0,0
+LOWK,Klagenfurt Airport,medium_airport,46.650122,14.324192,,,0,0
+LETO,Torrejon Air Force Base,medium_airport,40.455556,-3.546667,,,3,3
+EKSN,Sindal Airport,medium_airport,57.483333,10.216667,,,0,0
+EBBY,Baisy-Thy,medium_airport,50.56861115,4.434721947,,,0,0
+EGNJ,Humberside Airport,medium_airport,53.583378,-0.34851,,,0,0
+LEVD,Valladolid Airport,medium_airport,41.70581,-4.844626,,,0,0
+LIMZ,Levaldigi Airport,medium_airport,44.535278,7.6175,,,0,0
+LIPK,Luigi Ridolfi Airport,medium_airport,44.19857,12.07076,,,0,0
+EDFM,Mannheim City Airport,medium_airport,49.476577,8.521081,,,0,0
+LFCJ,Neulles,medium_airport,45.491667,-0.464096,,,0,0
+LQBK,Banja Luka International Airport,medium_airport,44.933333,17.3,,,0,0
+LFSW,Plivot,medium_airport,49.052778,4.119567,,,0,0
+ETSN,Neuburg Ab,medium_airport,48.81,11.315,,,0,0
+EDVS,Drutte,medium_airport,52.191667,10.515,,,0,0
+ESTA,Angelholm Helsingborg Airport,medium_airport,56.287066,12.867092,,,0,0
+LILB,Alzate Brianza Airport,medium_airport,45.769495,9.162073,,,0,0
+LFOK,Chalons Vatry Airport,medium_airport,48.779595,4.19097,,,0,0
+LFRE,Montoir Airport,medium_airport,47.288889,-2.345833,,,0,0
+EDFO,Michelstadt,medium_airport,49.780556,9.038889,,,0,0
+EHKD,De Kooy Airport,medium_airport,52.95,4.75,,,0,0
+LPVZ,Viseu Airport,medium_airport,40.722683,-7.889235,,,0,0
+EPBD,Bydgoszcz-Biedaszkowo,medium_airport,53.1030998,17.9556007,,,0,0
+EDAM,Merseburg,medium_airport,51.480556,12.008333,,,0,0
+EGNU,Full Sutton,medium_airport,54.105556,-0.991217,,,0,0
+EKEB,Esbjerg Airport,medium_airport,55.521431,8.549062,,,0,0
+LGKN,Marathon Kotroni Airport,medium_airport,38.138567,23.953354,,,0,0
+EETU,Tartu Airport,medium_airport,58.30969,26.690904,,,0,0
+LGTG,Tanagra Ab,medium_airport,38.333333,23.55,,,0,0
+EDPJ,Laichingen,medium_airport,48.613889,9.691667,,,0,0
+ELUS,Useldange,medium_airport,49.7686005,5.96556,,,0,0
+LTBW,Hezarfen,medium_airport,41.169444,28.55,,,0,0
+LSZW,Thun,medium_airport,46.813889,7.605556,,,0,0
+ETOU,Lucius D. Clay Kaserne Air Base,medium_airport,50.052333,8.331085,,,0,0
+LFSE,Dogneville,medium_airport,48.319444,6.591667,,,0,0
+LFMP,Llabanere Airport,medium_airport,42.741018,2.868183,,,0,0
+LFDU,Saint Laurent Medoc,medium_airport,45.327778,-1.019865,,,0,0
+EDBQ,Bronkow,medium_airport,51.706722,14.051222,,,0,0
+EDVW,Bad Pyrmont,medium_airport,51.975,9.380556,,,0,0
+LPBJ,Beja International Airport,medium_airport,38.090242,-7.926813,,,0,0
+LFKF,Sud Corse Airport,medium_airport,41.498633,9.098223,,,0,0
+EDTU,Saulgau,medium_airport,48.144444,9.572222,,,0,0
+EGOW,RAF Woodvale,medium_airport,53.578089,-3.048061,,,0,0
+EIME,Casement Air Base,medium_airport,53.302472,-6.449038,,,0,0
+LZSL,Sliac Airport,medium_airport,48.637963,19.13442,,,0,0
+LFSI,Robinson Ab,medium_airport,48.636111,4.979003,,,0,0
+EGWU,RAF Northolt,medium_airport,51.547257,-0.41452,,,0,0
+LFNR,La Fare,medium_airport,43.577778,5.282671,,,0,0
+LFHF,Ruoms,medium_airport,44.552778,4.337291,,,0,0
+EGHS,RNAS Henstridge,medium_airport,50.983056,-2.354722,,,0,0
+LFPU,Episy,medium_airport,48.419444,2.945003,,,0,0
+EDDE,Erfurt–Weimar Airport,medium_airport,50.974914,10.961163,,,0,0
+ESKN,Stockholm Skavsta Airport,medium_airport,58.784247,16.922866,,,0,0
+EGXW,RAF Waddington,medium_airport,53.166667,-0.516667,,,0,0
+EPMM,Minsk Mazowiecki Mil Ab,medium_airport,52.1954994,21.655899,,,0,0
+EDXE,Eschendorf,medium_airport,52.358333,7.563333,,,0,0
+EDXK,Leck,medium_airport,54.85,9.063889,,,0,0
+LFCT,Thouars,medium_airport,47.069444,-0.177617,,,0,0
+LGSM,Samos Airport,medium_airport,37.691448,26.914418,,,0,0
+LGSD,Sedes Ab,medium_airport,40.533333,23.033333,,,0,0
+LEGE,Girona-Costa Brava Airport,medium_airport,41.898041,2.766383,,,0,0
+LFGA,Colmar-Houssen Airport,medium_airport,48.083333,7.366667,,,0,0
+EDXP,Harle,medium_airport,53.769444,7.863889,,,0,0
+LEOC,Ocana,medium_airport,39.986111,-3.519444,,,0,0
+ESGA,Backamo,medium_airport,58.272222,12.036111,,,0,0
+DAAB,Blida Airport,medium_airport,36.503889,2.814444,,,0,0
+LEVT,Vitoria Airport,medium_airport,42.833333,-2.5,,,0,0
+LPAV,Sao Jacinto,medium_airport,40.722222,-8.816667,,,0,0
+EDPS,Sonnen,medium_airport,48.823333,13.796667,,,0,0
+ETHS,Fassberg Army,medium_airport,52.943333,10.188333,,,0,0
+LIDP,Pavullo,medium_airport,44.366667,10.969444,,,0,0
+LFQD,Roclincourt,medium_airport,50.397222,2.841871,,,0,0
+DABC,Mohamed Boudiaf International Airport,medium_airport,36.286477,6.618425,,,0,0
+EDVE,Braunschweig-Wolfsburg Airport,medium_airport,52.318095,10.557137,,,0,0
+EDQB,Bad Windsheim,medium_airport,49.6,10.515,,,0,0
+EPSC,Solidarity Szczecin–Goleniow Airport,medium_airport,53.593524,14.894611,,,0,0
+EGJB,Guernsey Airport,medium_airport,49.432756,-2.595044,,,0,0
+LFFT,Rouceux,medium_airport,48.475,5.763889,,,0,0
+LOSM,Mauterndorf,medium_airport,47.275,13.819444,,,0,0
+EGDN,Netheravon Army,medium_airport,51.371667,-1.793358,,,0,0
+LDOC,Cepin,medium_airport,45.627139,18.771278,,,0,0
+LFLY,Bron Airport,medium_airport,45.730833,4.943333,,,0,0
+LFNQ,La Quillane,medium_airport,42.636111,2.148592,,,0,0
+EDNE,Erbach,medium_airport,48.419444,9.916667,,,0,0
+EDOT,Obergrochlitz,medium_airport,50.746472,12.220833,,,0,0
+EDHL,Luebeck-Blankensee Airport,medium_airport,53.805273,10.701162,,,0,0
+LSMM,Meiringen Mil,medium_airport,46.841667,8.222222,,,0,0
+LFCU,Thalamy,medium_airport,45.569444,2.503826,,,0,0
+LFRB,Brest Bretagne Airport,medium_airport,48.443377,-4.420175,,,0,0
+LOAA,Ottenschlag,medium_airport,48.436111,15.216667,,,0,0
+EDGW,Graner Berg,medium_airport,51.37,9.253333,,,0,0
+LRCS,Caransebes Airport,medium_airport,45.416667,22.216667,,,0,0
+LFCR,Marcillac Airport,medium_airport,44.410594,2.483866,,,0,0
+LSGY,Yverdon-Les-Bains,medium_airport,46.866667,6.7,,,0,0
+LGRX,Araxos Airport,medium_airport,38.25,21.733333,,,0,0
+EDBL,Laucha,medium_airport,51.361111,11.780556,,,0,0
+LIRE,Pratica Di Mare Mil,medium_airport,41.7,12.566667,,,0,0
+LFFP,Pithiviers,medium_airport,48.222222,2.274642,,,0,0
+EDOW,Vielist,medium_airport,53.713889,12.713889,,,0,0
+LFGB,Habsheim,medium_airport,47.780556,7.572222,,,0,0
+EYVP,Paluknys,medium_airport,54.47907,24.98992,,,0,0
+EDBG,Burg,medium_airport,52.316667,11.911111,,,0,0
+LFRJ,Landivisiau Airport,medium_airport,48.5,-4.1,,,0,0
+EDPD,Dingolfing,medium_airport,48.718333,12.64,,,0,0
+LOGF,Furstenfeld,medium_airport,47.175,16.105556,,,0,0
+LOLG,St Georgen/Ybbsfeld,medium_airport,48.136111,14.958333,,,0,0
+LIED,Rafsu Decimomannu Airport,medium_airport,39.35,8.966667,,,0,0
+LKHN,Hranice,medium_airport,49.661111,17.744444,,,0,0
+EDNQ,Bopfingen,medium_airport,48.986111,10.338889,,,0,0
+EDOC,Gardelegen,medium_airport,52.627778,11.391667,,,0,0
+LFRV,Meucon Airport,medium_airport,47.65,-2.766667,,,0,0
+EHGR,Gilze-Rijen Air Base,medium_airport,51.583333,4.75,,,0,0
+LIDA,Asiago,medium_airport,45.919444,11.516667,,,0,0
+LZPE,Prievidza,medium_airport,48.911111,18.616667,,,0,0
+EKRN,Bornholm Airport,medium_airport,55.063645,14.758274,,,0,0
+LKKO,Kolin,medium_airport,50.019444,15.233333,,,0,0
+EGNW,Wickenby,medium_airport,53.316667,-0.497327,,,0,0
+EIWF,Waterford Airport,medium_airport,52.188932,-7.081527,,,0,0
+EDSA,Degerfeld,medium_airport,48.397222,9.152778,,,0,0
+LKKA,Krizanov,medium_airport,49.383333,16.261111,,,0,0
+LOIR,Hoefen,medium_airport,47.508333,10.775,,,0,0
+LIPO,Montichiari Airport,medium_airport,45.425447,10.326545,,,0,0
+EDFS,Schweinfurt Sud,medium_airport,50.121667,10.263333,,,0,0
+LSZA,Lugano Airport,medium_airport,46.002393,8.909827,,,0,0
+LFJD,Corlier,medium_airport,46.097222,5.620716,,,0,0
+ETNS,Schleswig Jagel Airport,medium_airport,54.45,9.516667,,,0,0
+LFXU,Les Mureaux,medium_airport,49.133333,2.028271,,,0,0
+LZZI,Zilina Airport,medium_airport,49.233333,18.766667,,,0,0
+EGLF,Farnborough Airport,medium_airport,51.278754,-0.770607,,,2,2
+EGPC,Wick Airport,medium_airport,58.456944,-3.086667,,,0,0
+EYBI,Birzai,medium_airport,56.17659,24.76068,,,0,0
+LZTT,Poprad/Tatry Airport,medium_airport,49.073281,20.248118,,,0,0
+LKPD,Pardubice Airport,medium_airport,50.013333,15.738611,,,0,0
+EDCV,Pasewalk,medium_airport,53.555556,14.083333,,,0,0
+LFLB,Chambery Airport,medium_airport,45.637994,5.88437,,,0,0
+EHWO,Woensdrecht Air Base,medium_airport,51.44755,4.341102,,,0,0
+EDNO,Nordlingen,medium_airport,48.927778,10.552778,,,0,0
+LFNW,Puivert,medium_airport,43.013889,2.108485,,,0,0
+LGKO,Kos Airport,medium_airport,36.801002,27.089479,,,0,0
+LFNL,St Martin De Londres,medium_airport,43.808333,3.924761,,,0,0
+LFOX,Mondesir,medium_airport,48.519444,2.154321,,,0,0
+EGVN,RAF Brize Norton,medium_airport,51.75,-1.587093,,,0,0
+EGDD,Bicester Airfield,medium_airport,51.916111,-1.135278,,,0,0
+LPTN,Tancos Airport,medium_airport,39.471146,-8.373155,,,0,0
+EDAT,Nardt,medium_airport,51.45,14.344444,,,0,0
+EHGG,Groningen Airport Eelde,medium_airport,53.120278,6.575556,,,0,0
+LOGI,Trieben,medium_airport,47.591667,14.625,,,0,0
+EDNP,Pfarrkirchen,medium_airport,48.451667,12.998333,,,0,0
+EBSH,St Hubert,medium_airport,50.058333,5.443099,,,0,0
+ESSU,Eskilstuna Airport,medium_airport,59.366667,16.533333,,,0,0
+LEGA,Armilla Ab,medium_airport,37.282222,-3.655471,,,0,0
+EDLP,Paderborn Lippstadt Airport,medium_airport,51.610332,8.619832,,,0,0
+EDMY,Muhldorf,medium_airport,48.388889,12.547222,,,0,0
+EPBA,Aleksandrowice,medium_airport,49.849972,19.020194,,,0,0
+EDNG,Giengen/Brenz,medium_airport,48.651667,10.355,,,0,0
+EDCB,Ballenstedt,medium_airport,51.861111,11.341667,,,0,0
+EDTR,Herten-Rheinfelden,medium_airport,47.625,7.808333,,,0,0
+LKCH,Chomutov,medium_airport,50.488889,13.480556,,,0,0
+EHVK,Volkel Ab,medium_airport,51.722,5.778167,,,0,0
+EGOV,Anglesey Airport,medium_airport,53.250359,-4.529017,,,0,0
+EDPO,Neumarkt/Opf.,medium_airport,49.305556,11.547222,,,0,0
+EDBU,Sommersberg,medium_airport,53.308333,12.205556,,,0,0
+EDHS,Stade Airport,medium_airport,53.560822,9.501423,,,0,0
+LIPL,Ghedi Mil,medium_airport,45.466667,10.313889,,,0,0
+EPSR,Slupsk-Krepa,medium_airport,54.4082985,17.0956001,,,0,0
+LFCP,Avy,medium_airport,45.6,-0.647442,,,0,0
+EKAE,Aero,medium_airport,54.880556,10.511111,,,0,0
+LFAC,Calais Airport,medium_airport,50.95,1.933333,,,0,0
+LPMO,Montargil Airport,medium_airport,38.993575,-8.13916,,,0,0
+EDSH,Backnang-Heiningen,medium_airport,48.947222,9.502778,,,0,0
+EKAH,Aarhus Airport,medium_airport,56.30823,10.626351,,,0,0
+LIPQ,Trieste - Friuli Venezia Giulia Airport,medium_airport,45.820781,13.485678,,,0,0
+LPPM,Portimao Airport,medium_airport,37.147727,-8.581365,,,0,0
+EPLE,Legnica,medium_airport,51.330556,16.294444,,,0,0
+LDPV,Vrsar,medium_airport,45.217,13.754806,,,0,0
+LKKV,Karlovy Vary Airport,medium_airport,50.2,12.916667,,,0,0
+EDQZ,Zipser Berg,medium_airport,49.871667,11.646667,,,0,0
+EPOP,Polska Nowa Wies,medium_airport,50.782083,17.917139,,,0,0
+EGSL,Andrewsfield,medium_airport,51.896911,0.452215,,,0,0
+EGCA,Coal Aston Airfield,medium_airport,53.304722,-1.430556,,,0,0
+EDQX,Hetzleser Berg,medium_airport,49.722222,11.266667,,,0,0
+LGAL,Demokritos Airport,medium_airport,40.856784,25.944893,,,0,0
+EHHV,Hilversum,medium_airport,52.269444,5.271212,,,0,0
+LYTR,Trstenik Airport,medium_airport,43.614189,21.030217,,,0,0
+LFRT,Tremuson Airport,medium_airport,48.513056,-2.808889,,,0,0
+LRBC,Bacau Airport,medium_airport,46.598611,26.881944,,,0,0
+EPKS,Poznań-Krzesiny Airbase,medium_airport,52.33041,16.96563,,,0,0
+LILI,Vercelli Airport,medium_airport,45.312288,8.419092,,,0,0
+ESSL,Linkoping City Airport,medium_airport,58.406944,15.656944,,,0,0
+LECO,A Coruna Airport,medium_airport,43.30236,-8.381923,,,1,1
+LFBJ,St Junien,medium_airport,45.933333,0.95111,,,0,0
+EDQK,Kulmbach,medium_airport,50.15,11.536111,,,0,0
+EKVH,Aars,medium_airport,56.969444,9.536111,,,0,0
+EGBN,Nottingham Airport,medium_airport,52.918793,-1.0799,,,0,0
+LOGT,Timmersdorf,medium_airport,47.5,14.983333,,,0,0
+LYZR,Zrenjanin Airport,medium_airport,45.339756,20.454078,,,0,0
+LFMQ,Le Castellet Airport,medium_airport,43.25,5.783333,,,0,0
+LFKD,Sollieres Sardieres,medium_airport,45.313889,6.813889,,,0,0
+EGNY,Linley Hill,medium_airport,54.036111,-0.469252,,,0,0
+EDQP,Plossen,medium_airport,49.98,11.826667,,,0,0
+EDFD,Grasberg,medium_airport,50.355556,10.316667,,,0,0
+EKHV,Haderslev,medium_airport,55.322222,9.575,,,0,0
+EPTM,Tomaszow Mazowiecki Mil Ab,medium_airport,51.5844002,20.0977993,,,0,0
+LFSL,Brive–Souillac Airport,medium_airport,45.039722,1.485556,,,,0
+LFMY,Salon Ab,medium_airport,43.627778,5.179538,,,,0
+EKKA,Midtjyllands Airport,medium_airport,56.3,9.116667,,,,0
+LICB,Comiso Airport,medium_airport,36.996209,14.609152,,,,0
+LFIX,Itxassou,medium_airport,43.375,-1.472502,,,,0
+LFPN,Toussus-le-Noble Airport,medium_airport,48.750833,2.113056,,,,0
+LFMF,Fayence,medium_airport,43.688889,6.727778,,,,0
+EKOD,Hans Christian Andersen Airport,medium_airport,55.47356,10.328814,,,,0
+LFJL,Metz-Nancy-Lorraine Airport,medium_airport,48.981653,6.243003,,,,0
+LFAI,Les Loges Airport,medium_airport,48.605942,3.034035,,,,0
+EPIN,Inowroclaw,medium_airport,52.863417,18.307889,,,,0
+LFCF,Livernon,medium_airport,44.733333,1.839195,,,,0
+EGSC,Cambridge City Airport,medium_airport,52.208044,0.177738,,,,0
+EGPE,Inverness Airport,medium_airport,57.539346,-4.063738,,,,0
+LIBA,Amendola Mil,medium_airport,41.622222,15.738889,,,,0
+ESMT,Halmstad Airport,medium_airport,56.680936,12.815005,,,,0
+LFOT,Val de Loire Airport,medium_airport,47.432237,0.726584,,,,0
+EBSG,Saint-Ghislain,medium_airport,50.525,3.850276,,,,0
+EDNW,Weissenhorn,medium_airport,48.352778,10.213889,,,,0
+EDLF,Grefrath-Niershorst,medium_airport,51.338889,6.444444,,,,0
+EGVP,Middle Wallop Army,medium_airport,51.293333,-1.604282,,,,0
+EEKE,Kuressaare Airport,medium_airport,58.216667,22.5,,,,0
+LELN,Leon Airport,medium_airport,42.590569,-5.64629,,,,0
+EGOM,RAF Spadeadam,medium_airport,55.025,-2.602222,,,,0
+EHDL,Deelen Ab,medium_airport,52.147333,5.919333,,,,0
+LYKV,Morava Airport,medium_airport,43.818611,20.585278,,,,0
+EDRP,Pirmasens,medium_airport,49.405556,7.558333,,,,0
+LSZU,Buttwil Airport,medium_airport,47.265808,8.304452,,,,0
+EDTZ,Konstanz,medium_airport,47.827778,9.183333,,,,0
+LFJT,Le Louroux,medium_airport,47.15,0.825059,,,,0
+LICT,Trapani-Birgi Airport,medium_airport,37.901385,12.495865,,,,0
+LKCM,Medlanky,medium_airport,49.269444,16.6,,,,0
+ETHR,Roth Army,medium_airport,49.225,11.106667,,,,0
+LGMK,Mikonos Airport,medium_airport,37.436111,25.344444,,,,0
+EGWE,RAF Henlow,medium_airport,52.027778,-0.322002,,,,0
+LFMI,Le Tube Ab,medium_airport,43.575,4.990462,,,,0
+LIDL,Legnago,medium_airport,45.275,11.375,,,,0
+LFJR,Angers-Marce Airport,medium_airport,47.560351,-0.312245,,,,0
+EBDT,Schaffen Air Base,medium_airport,51.001944,5.064444,,,,0
+LGEP,Epitalion,medium_airport,37.763889,21.647222,,,,0
+LPSR,Santarem Airport,medium_airport,39.207355,-8.679972,,,,0
+LFNU,Uzes,medium_airport,44.097222,4.503448,,,,0
+ESOW,Vasteras/Hasslo Airport,medium_airport,59.589167,16.630556,,,,0
+EGOE,Tern Hill Airfield,medium_airport,52.911667,-2.532473,,,,0
+EIKN,Ireland West Airport Knock,medium_airport,53.914002,-8.810468,,,,0
+ESVQ,Koping,medium_airport,59.625194,15.996333,,,,0
+ESOE,Orebro-Bofors Airport,medium_airport,59.225756,15.047543,,,,0
+EPSY,Olsztyn-Mazury Airport,medium_airport,53.481924,20.937668,,,,0
+EDAO,Nordhausen,medium_airport,51.580556,10.833333,,,,0
+LSZV,Sitterdorf,medium_airport,47.588889,9.377778,,,,0
+LFRK,Carpiquet Airport,medium_airport,49.183437,-0.459276,,,,0
+EGBF,Bedford,medium_airport,52.2325,-0.445556,,,,0
+EDLH,Lippewiesen,medium_airport,51.75,7.816667,,,,0
+EKGH,Gronholt,medium_airport,55.997222,12.519444,,,,0
+EVLA,Liepaya Airport,medium_airport,56.516667,21.1,,,,0
+LGTP,Tripolis Ab,medium_airport,37.516667,22.4,,,,0
+EDNA,Ampfing-Waldkraiburg,medium_airport,48.38,12.51,,,,0
+LEAB,Albacete Airport,medium_airport,39.084722,-1.982434,,,,0
+LFOL,Saint Michel,medium_airport,48.847222,0.739116,,,,0
+LOLM,Micheldorf,medium_airport,47.908333,14.2,,,,0
+EDVH,Hodenhagen,medium_airport,52.875,9.683333,,,,0
+LFRL,Poulmic Navy,medium_airport,48.425,-4.537826,,,,0
+ESMX,Vaxjo-Kronoberg Airport,medium_airport,56.925094,14.732046,,,,0
+LFEQ,Quiberon,medium_airport,47.622222,-3.099702,,,,0
+EDMP,Vilsbiburg,medium_airport,48.515,12.455,,,,0
+LFHD,Pierrelatte,medium_airport,44.538889,4.732631,,,,0
+LGTT,Tatoi Airport,medium_airport,38.100921,23.791782,,,,0
+EDXZ,Kuhrstedt-Bederkesa,medium_airport,53.576667,8.856667,,,,0
+LFOH,Octeville Airport,medium_airport,49.538889,0.088611,,,,0
+ENFY,Fyresdal,medium_airport,59.2,8.083333,,,,0
+ESFA,Hässleholm Bokeberg Airfield,medium_airport,56.134407,13.8756466,,,,0
+LPOV,Ovar Ab,medium_airport,40.953611,-8.737861,,,,0
+EDOJ,Lusse,medium_airport,52.230556,12.788889,,,,0
+LDPL,Pula Airport,medium_airport,44.891667,13.923611,,,,0
+EYJB,Jurbarkas,medium_airport,55.1180496,22.7648735,,,,0
+EPLL,Lodz Wladyslaw Reymont Airport,medium_airport,51.721944,19.398333,,,,0
+EYKS,S. Darius and S. Girenas,medium_airport,54.88,23.881667,,,,0
+EKLV,Lemvig,medium_airport,56.530556,8.413889,,,,0
+LYSP,Smederevska Palanka Airport,medium_airport,44.349947,20.959631,,,,0
+EGCL,Fenland,medium_airport,52.791667,-0.14725,,,,0
+EPZP,Przylep,medium_airport,52.089417,15.588222,,,,0
+LFLU,Chabeuil Airport,medium_airport,44.920278,4.970278,,,,0
+EPLR,Radawiec,medium_airport,51.268028,22.495556,,,,0
+EDKH,Hunsborn,medium_airport,51.038889,8.041667,,,,0
+EBBE,Beauvechain Air Base,medium_airport,50.777905,4.786664,,,,0
+EGCS,Sturgate,medium_airport,53.511111,-0.704738,,,,0
+EVAD,Ādaži,medium_airport,57.0985,24.2662,,,,0
+EDKF,Auf Dem Dumpel,medium_airport,51.069444,7.763889,,,,0
+ESMK,Kristianstad Airport,medium_airport,55.919444,14.088889,,,,0
+ESGT,Trollhattan/Vanersborg Airport,medium_airport,58.266667,12.3,,,,0
+LFRM,Arnage Airport,medium_airport,47.94785,0.20129,,,,0
+ETNL,Rostock–Laage Airport,medium_airport,53.92,12.266667,,,,0
+EDNH,Bad Worishofen-Nord,medium_airport,48.163333,10.76,,,,0
+EDGX,Walldorf,medium_airport,49.35,8.75,,,,0
+EPOM,Michalkow,medium_airport,51.724778,17.968083,,,,0
+EHLE,Lelystad Airport,medium_airport,52.466667,5.533333,,,,0
+LFCE,Saint Laurent,medium_airport,46.291667,2.033333,,,,0
+ETSH,Holzdorf Ab,medium_airport,51.778333,13.176667,,,,0
+LERT,Naval Station Rota,medium_airport,36.645252,-6.350709,,,,1
+EGSV,Old Buckenham,medium_airport,52.622222,1.059972,,,,0
+LFKY,Peyrieu,medium_airport,45.8,5.777778,,,,0
+EDVK,Kassel-Calden Airport,medium_airport,51.40568,9.376578,,,,0
+LQTZ,Tuzla International Airport,medium_airport,44.409722,18.709167,,,,0
+LFBG,Parvaud Airport,medium_airport,45.683333,-0.333333,,,,0
+LRSB,Sibiu Airport,medium_airport,45.789757,24.093529,,,,0
+EKSD,Spjald,medium_airport,56.127778,8.641667,,,,0
+EDMC,Blaubeuren,medium_airport,48.447222,9.938889,,,,0
+EDVR,Rinteln,medium_airport,52.236667,9.123333,,,,0
+LIVD,Toblach Airport,medium_airport,46.726944,12.230556,,,,0
+EBNM,Suarlee,medium_airport,50.530556,4.789927,,,,0
+ETMN,Cuxhaven/Nordholz Airport,medium_airport,53.768526,8.665585,,,,0
+ESGP,Goteborg City Airport,medium_airport,57.777749,11.864513,,,,0
+LDRI,Rijeka Airport,medium_airport,45.215833,14.568333,,,,0
+EYKD,Kedainiai,medium_airport,55.311667,23.953333,,,,0
+EDWH,Hatten,medium_airport,53.09,8.435,,,,0
+EDRH,Hoppstadten-Weiersbach,medium_airport,49.713889,7.2,,,,0
+LKOT,Otrokovice,medium_airport,49.333333,17.527778,,,,0
+LFRU,Morlaix Airport,medium_airport,48.6,-3.816667,,,,0
+LSZB,Bern Airport,medium_airport,46.911728,7.50356,,,,0
+LFNF,Vinon,medium_airport,43.777778,5.791667,,,,0
+LEZG,Zaragoza Airport,medium_airport,41.663862,-1.007466,,,,0
+EGWN,RAF Halton,medium_airport,51.875,-0.767763,,,,0
+EDXG,Melle-Gronegau,medium_airport,52.208333,8.477778,,,,0
+ESTF,Fjallbacka Anra,medium_airport,58.6300087,11.3144588,,,,0
+EBLG,Liege Airport,medium_airport,50.643334,5.460149,,,,0
+EGSJ,Seething,medium_airport,52.608333,1.420935,,,,0
+EDGS,Siegerland Airport,medium_airport,50.85,8.0,,,,0
+LPVR,Vila Real Airport,medium_airport,41.275892,-7.719278,,,,0
+EKST,Tasinge,medium_airport,55.016667,10.683333,,,,0
+EVDA,Daugavpils Intl.,medium_airport,55.9447,26.665,,,,0
+LEAP,Ampuriabrava,medium_airport,42.366667,3.214293,,,,0
+EDAW,Roitzschjora,medium_airport,51.678333,12.523333,,,,0
+LKVM,Vysoke Myto,medium_airport,50.019444,16.208333,,,,0
+DAAV,Jijel Ferhat Abbas Airport,medium_airport,36.793625,5.8763,,,,0
+EGTE,Exeter Airport,medium_airport,50.731109,-3.410968,,,,0
+LFEJ,Villers,medium_airport,46.919444,1.661578,,,,0
+ENHS,Hokksund,medium_airport,59.7668991,9.9113903,,,,0
+EGSO,Crowfield,medium_airport,52.205556,1.22613,,,,0
+EGHQ,Cornwall Airport Newquay,medium_airport,50.43745,-4.997922,,,,0
+LOWI,Innsbruck Airport,medium_airport,47.25745,11.351467,,,,0
+LFHZ,Mont Blanc,medium_airport,45.988889,6.691667,,,,0
+EGPJ,Fife Airport,medium_airport,56.185162,-3.220609,,,,0
+EDOD,Reinsdorf,medium_airport,51.911111,13.294444,,,,0
+EKKL,Kalundborg,medium_airport,55.702778,11.25,,,,0
+LIEA,Alghero-Fertilia Airport,medium_airport,40.630405,8.295891,,,,0
+EDBZ,Schwarzheide/Schipkau,medium_airport,51.548333,13.993333,,,,0
+EGSP,Sibson,medium_airport,52.608333,-0.413676,,,,0
+LFKJ,Ajaccio Napoleon Bonaparte Airport,medium_airport,41.919867,8.794013,,,,0
+LSML,Lodrino Mil,medium_airport,46.408333,9.072222,,,,0
+EDCS,Saarmund,medium_airport,52.39,13.106667,,,,0
+LOIK,Langkampfen,medium_airport,47.697222,12.230556,,,,0
+LHDC,Debrecen Airport,medium_airport,47.55,21.7,,,,0
+LWOH,Ohrid Airport,medium_airport,41.180231,20.743216,,,,0
+LFCS,Leognan-Saucats,medium_airport,44.702778,-0.704738,,,,0
+EGCF,Sandtoft,medium_airport,53.647222,-0.933333,,,,0
+EKSP,Vojens Airport,medium_airport,55.221944,9.264722,,,,0
+EGDY,RNAS Yeovilton,medium_airport,51.016667,-2.55,,,,0
+EGTK,London Oxford Airport,medium_airport,51.836944,-1.32,,,,0
+EGSI,Marshland Airfield,medium_airport,52.64361,0.295,,,,0
+LSZE,Bad Ragaz,medium_airport,47.15,9.619444,,,,0
+EDMJ,Jesenwang,medium_airport,48.244444,11.2,,,,0
+EDNC,Beilngries,medium_airport,49.063889,11.497222,,,,0
+LSGT,Gruyeres,medium_airport,46.691667,7.194444,,,,0
+EDOQ,Oschatz,medium_airport,51.411111,13.183333,,,,0
+EDMB,Biberach An Der Riss,medium_airport,48.21,9.878333,,,,0
+EGXZ,RAF Topcliffe,medium_airport,54.255,-1.524068,,,,0
+EBAM,Amougies,medium_airport,50.794444,3.512231,,,,0
+EHBK,Maastricht Aachen Airport,medium_airport,50.915619,5.768827,,,,0
+LFSG,Mirecourt Airport,medium_airport,48.325833,6.069444,,,,0
+LFIM,Montrejeau,medium_airport,43.186111,0.653172,,,,0
+EGUL,Lakenheath RAF,medium_airport,52.491667,0.67609,,,,0
+EPMB,Malbork Mil,medium_airport,54.119444,19.141667,,,,0
+LOGW,Unterfladnitz,medium_airport,47.208333,15.802778,,,,0
+LKKL,Kladno,medium_airport,50.227778,14.147222,,,,0
+EKVJ,Stauning Vestjylland Airport,medium_airport,55.990278,8.355,,,,0
+LOKW,Wolfsberg,medium_airport,46.833333,14.913889,,,,0
+LFFZ,St Remy,medium_airport,48.805556,3.890383,,,,0
+LFBP,Pau-Pyrenees Airport,medium_airport,43.382348,-0.413573,,,,0
+LFLP,Annecy-Meythet Airport,medium_airport,45.930556,6.100833,,,,0
+EDGQ,Schameder,medium_airport,51.0,8.369444,,,,0
+EDLV,Weeze Airport,medium_airport,51.599286,6.150168,,,,0
+LKKY,Kyjov,medium_airport,49.1,17.197222,,,,0
+EBAR,Arlon-Sterpenich,medium_airport,49.662778,5.886944,,,,0
+EDGP,Oppenheim,medium_airport,49.905556,8.469444,,,,0
+LFGG,Chaux,medium_airport,47.722222,6.975,,,,0
+LAGJ,Gjadër AB,medium_airport,41.895167,19.598528,,,,0
+EGYE,RAF Barkston Heath,medium_airport,53.073333,-0.664631,,,,0
+EDOH,Langhennersdorf,medium_airport,51.072222,13.366667,,,,0
+LKMT,Mosnov Airport,medium_airport,49.695517,18.121285,,,,0
+LKHB,Havlickuv Brod,medium_airport,49.722222,15.691667,,,,0
+EGMD,Lydd International Airport,medium_airport,50.955333,0.938414,,,,0
+LFJC,Clamecy,medium_airport,47.483333,3.586716,,,,0
+EGCJ,Sherburn-In-Elmet,medium_airport,53.830556,-1.231859,,,,0
+EGPI,Islay Airport,medium_airport,55.681944,-6.254167,,,,0
+LKTB,Turany Airport,medium_airport,49.15,16.7,,,,0
+LFCY,Medis Airport,medium_airport,45.616667,-1.016667,,,,0
+LTBP,Yalova Ab,medium_airport,40.688889,29.461111,,,,0
+EDHK,Kiel Holtenau Airport,medium_airport,54.380833,10.143333,,,,0
+EDBI,Zwickau,medium_airport,50.730556,12.544444,,,,0
+LKKR,Krnov,medium_airport,50.158333,17.772222,,,,0
+EDNK,Kirchdorf/Inn,medium_airport,48.285,13.068333,,,,0
+ESMI,Sovdeborg,medium_airport,55.733333,13.772222,,,,0
+EGLP,Brimpton,medium_airport,51.383889,-1.169167,,,,0
+LFRD,Pleurtuit Airport,medium_airport,48.587778,-2.083611,,,,0
+LIMR,Novi Ligure,medium_airport,44.894444,8.816667,,,,0
+EDXI,Nienburg-Holzbalge,medium_airport,52.796667,9.275,,,,0
+EDHI,Hamburg Finkenwerder Airport,medium_airport,53.53826,9.823167,,,,2
+LFBU,Brie-Champniers Airport,medium_airport,45.727359,0.218923,,,,0
+LFPV,Villacoublay-Velizy Ab,medium_airport,48.774167,2.191667,,,,0
+LIEO,Olbia Costa Smeralda Airport,medium_airport,40.903143,9.514823,,,,0
+LSZS,Samedan Airport,medium_airport,46.534722,9.885556,,,,0
+LFBH,Laleu Airport,medium_airport,46.180556,-1.185833,,,,0
+LEDA,Lleida-Alguaire Airport,medium_airport,41.726926,0.539164,,,,0
+LFME,Courbessac,medium_airport,43.888889,4.537826,,,,0
+EDDR,Saarbruecken Airport,medium_airport,49.220088,7.112705,,,,0
+EHST,Stadskanaal Airfield,medium_airport,52.998611,7.022778,,,,0
+LRBS,Bucharest Baneasa-Aurel Vlaicu International Airport,medium_airport,44.495932,26.080995,,,,0
+LFFQ,La Ferte-Alais Airport,medium_airport,48.496802,2.343331,,,,0
+LOGG,Punitz-Gussing,medium_airport,47.275,16.327778,,,,0
+EGHG,Yeovil/Westland,medium_airport,50.94,-2.658611,,,,0
+EGXP,RAF Scampton,medium_airport,53.3078,-0.550833,,,,0
+LFNG,Candillargues,medium_airport,43.702778,4.102378,,,,0
+EDRJ,Saarlouis-Duren,medium_airport,49.425,6.74,,,,0
+LERS,Reus Airport,medium_airport,41.146102,1.153319,,,,0
+LFGO,Pont-Sur-Yonne,medium_airport,48.355556,3.26013,,,,0
+LFON,Vernouillet,medium_airport,48.766667,1.478231,,,,0
+EGUN,RAF Mildenhall,medium_airport,52.366667,0.483333,,,,0
+EYSA,Siauliai International Airport,medium_airport,55.895292,23.39311,,,,0
+LGEL,Elefsis Airport,medium_airport,38.069677,23.574555,,,,0
+EPZG,Zielona Gora-Babimost Airport,medium_airport,51.137393,15.779639,,,,0
+DAAE,Soummam – Abane Ramdane Airport,medium_airport,36.75,5.083333,,,,0
+LOGM,Mariazell,medium_airport,47.85,15.313889,,,,0
+EDTO,Offenburg,medium_airport,48.597222,7.997222,,,,0
+LFRF,Granville Airport,medium_airport,48.883333,-1.566667,,,,0
+LKTA,Tabor,medium_airport,49.461111,14.783333,,,,0
+EGFE,Haverfordwest Airport,medium_airport,51.8,-4.966667,,,,0
+LEJR,Jerez Airport,medium_airport,36.750614,-6.064535,,,,0
+LFQG,Nevers Airport,medium_airport,47.0,3.15,,,,0
+LFPL,Emerainville,medium_airport,48.880556,2.688889,,,,0
+EDTQ,Pattonville,medium_airport,48.8641663,9.2247219,,,,0
+EGMA,Fowlmere,medium_airport,52.175,0.166731,,,,0
+LYLE,Mira Airport,medium_airport,43.018731,21.933961,,,,0
+EBFN,Koksijde Ab,medium_airport,51.153333,2.675713,,,,0
+LFFJ,Mussey,medium_airport,48.411111,5.248293,,,,0
+EDCO,Obermehler/Schlotheim,medium_airport,51.277778,10.647222,,,,0
+LFOE,Evreux Airport,medium_airport,49.016667,1.15,,,,0
+LFGE,Avallon,medium_airport,47.530556,4.045082,,,,0
+EVGA,Lielvarde Air Base,medium_airport,56.778333,24.853333,,,,0
+EDGU,Unterschupf,medium_airport,49.655,9.683333,,,,0
+EGNS,Isle of Man Airport,medium_airport,54.086795,-4.633191,,,,0
+LOGP,Pinkafeld,medium_airport,47.430556,16.219444,,,,0
+LICR,Tito Menniti Airport,medium_airport,38.075278,15.650833,,,,0
+EDWX,Westerstede-Felde,medium_airport,53.34,8.05,,,,0
+LZMC,Malacky,medium_airport,48.433333,17.15,,,,0
+EDPG,Griesau,medium_airport,48.986667,12.463333,,,,0
+LTBK,Gaziemir Ab,medium_airport,38.338889,27.241667,,,,0
+LIMP,Parma Airport,medium_airport,44.822222,10.295278,,,,0
+LRCK,Kogalniceanu Airport,medium_airport,44.35,28.483333,,,,0
+LRAR,Arad International Airport,medium_airport,46.17201,21.276296,,,,0
+EGNR,Hawarden Airport,medium_airport,53.178603,-2.970718,,,,1
+EDMN,Mattsies,medium_airport,48.197222,10.605556,,,,0
+EKSA,Ottestrup,medium_airport,57.466667,10.469444,,,,0
+ESMC,Ranneslatt,medium_airport,57.813889,15.069444,,,,0
+EDFA,Anspach/Taunus,medium_airport,50.346667,8.568333,,,,0
+EDLO,Oerlinghausen,medium_airport,52.075,8.794444,,,,0
+EDCX,Purkshof Airport,medium_airport,54.159567,12.251601,,,,0
+LDRO,Otocac,medium_airport,44.958333,15.383333,,,,0
+ESOK,Karlstad Airport,medium_airport,59.360282,13.472059,,,,0
+LFXB,Thenac Ab,medium_airport,45.719444,-0.658901,,,,0
+ENJB,"Tønsberg Airport, Jarlsberg",medium_airport,59.3,10.366667,,,,0
+ETNG,Geilenkirchen Air Base,medium_airport,50.975473,6.077431,,,,0
+LSME,Emmen Airport,medium_airport,47.0925,8.304722,,,,0
+EDLB,Borkenberge,medium_airport,51.886667,7.303333,,,,0
+EDXW,Westerland - Sylt Airport,medium_airport,54.915278,8.343056,,,,0
+ESMQ,Kalmar Oland Airport,medium_airport,56.685,16.287222,,,,0
+LFPT,Pontoise - Cormeilles Aerodrome,medium_airport,49.096717,2.040864,,,,0
+EGND,Crosland Moor Airfield,medium_airport,53.621111,-1.831667,,,,0
+LEAS,Asturias Airport,medium_airport,43.55891,-6.032094,,,,0
+LFKB,Airport of Bastia Poretta,medium_airport,42.547616,9.480124,,,,0
+LFJB,Mauleon,medium_airport,46.938889,-0.8136,,,,0
+EDOI,Bienenfarm,medium_airport,52.747222,12.858333,,,,0
+LFTH,Hyeres Airport,medium_airport,43.093489,6.159303,,,,0
+EGFF,Cardiff Airport,medium_airport,51.398768,-3.339075,,,,0
+LOLH,Hb Hofkirchen,medium_airport,48.197222,14.375,,,,0
+EGST,Elmsett,medium_airport,52.155556,1.080556,,,,0
+EGMC,London Southend Airport,medium_airport,51.57265,0.698248,,,,0
+LFCG,Antichan,medium_airport,43.088889,1.145916,,,,0
+LFRH,Lann Bihoue Airport,medium_airport,47.753739,-3.436394,,,,0
+EKHK,Ny Hagested,medium_airport,55.877778,11.627778,,,,0
+LKVO,Vodochody Airport,medium_airport,50.216778,14.505417,,,,0
+EDFY,Elz,medium_airport,50.519444,8.111111,,,,0
+LKTO,Touzim,medium_airport,50.113889,12.977778,,,,0
+EDEM,Mosenberg,medium_airport,51.178333,9.47,,,,0
+LFPP,Le Plessis-Belleville,medium_airport,49.2,2.778845,,,,0
+EDGJ,Ochsenfurt,medium_airport,49.741667,10.115,,,,0
+DTTB,Bizerte-Sidi Ahmed Air Base,medium_airport,37.243417,9.786397,,,,0
+LTBL,Cigli Military Airport,medium_airport,38.318889,27.159444,,,,0
+LFRN,Airport Rennes Bretagne,medium_airport,48.068064,-1.726249,,,,1
+EGKC,Bognor Regis Airfield,medium_airport,50.801,-0.6595,,,,0
+LFGM,Pouilloux,medium_airport,46.641667,4.337291,,,,0
+LFLD,Bourges Airport,medium_airport,47.15,2.416667,,,,0
+EBOS,Ostend-Bruges International Airport,medium_airport,51.199722,2.863611,,,,0
+EKRS,Ringsted,medium_airport,55.508333,11.866667,,,,0
+LIPR,Federico Fellini International Airport,medium_airport,44.022952,12.619594,,,,0
+EGJA,Alderney Airport,medium_airport,49.706717,-2.21531,,,,0
+EGNO,Warton,medium_airport,53.745,-2.883889,,,,0
+EDNM,Nittenau-Bruck,medium_airport,49.275,12.415,,,,0
+EYPA,Palanga International Airport,medium_airport,55.95,21.083333,,,,0
+LFCO,Herrere,medium_airport,43.297222,-0.653172,,,,0
+ETSI,Ingolstadt Manching Airport,medium_airport,48.722247,11.537143,,,,0
+LIBP,Abruzzo Airport,medium_airport,42.437222,14.187222,,,,0
+LTBU,Corlu Airport,medium_airport,40.966667,27.5,,,,0
+LKBE,Benesov,medium_airport,49.808333,14.747222,,,,0
+EHMZ,Midden-Zeeland,medium_airport,51.622222,3.861736,,,,0
+EGBJ,Gloucestershire Airport,medium_airport,51.894228,-2.16576,,,,0
+LIBF,Gino Lisa Airport,medium_airport,41.433991,15.544367,,,,0
+LKRO,Roudnice,medium_airport,50.505556,14.311111,,,,0
+ETHB,Buckeburg Army,medium_airport,52.385,9.221667,,,,0
+LFMU,Beziers Vias Airport,medium_airport,43.321186,3.353485,,,,0
+LFDQ,Magnoac,medium_airport,43.394444,0.566655,,,,0
+LKKU,Uherske Hradiste Airport,medium_airport,49.066667,17.45,,,,0
+EDTP,Pfullendorf,medium_airport,47.985,9.266667,,,,0
+LFGC,Neuhof,medium_airport,48.594444,7.880556,,,,0
+LEBG,Burgos Airport,medium_airport,42.354938,-3.62295,,,,0
+LFRW,Le Val St Pere,medium_airport,48.766667,-1.444444,,,,0
+EDNY,Bodensee Airport Friedrichshafen,medium_airport,47.672775,9.523482,,,,0
+EDNU,Thannhausen,medium_airport,48.322222,10.541667,,,,0
+LFDY,Yvrac,medium_airport,44.972222,-0.590147,,,,0
+EDGE,Eisenach Airport,medium_airport,50.983333,10.483333,,,,0
+LEPP,Pamplona Airport,medium_airport,42.767497,-1.639347,,,,0
+EDHU,Lauenbruck,medium_airport,53.272222,9.638889,,,,0
+LRIA,Iasi Airport,medium_airport,47.176988,27.616993,,,,0
+LKRK,Rakovnik,medium_airport,50.191667,13.738889,,,,0
+EGMT,Thurrock Airfield,medium_airport,51.53762,0.36746,,,,0
+EDEL,Langenlonsheim,medium_airport,49.983333,7.977778,,,,0
+EGML,Damyns Hall Aerodrome,medium_airport,51.528611,0.245556,,,,0
+EHHO,Hoogeveen,medium_airport,52.858333,6.661111,,,,0
+EPKM,Muchowiec,medium_airport,50.283,19.039833,,,,0
+LKPO,Prerov Airport,medium_airport,49.590278,17.208333,,,,0
+EBMB,Melsbroek Ab,medium_airport,50.913889,4.491989,,,,1
+LESO,San Sebastian Airport,medium_airport,43.356401,-1.793538,,,,0
+EISG,Sligo Airport,medium_airport,54.283333,-8.466667,,,,0
+LFMD,Mandelieu Airport,medium_airport,43.546389,6.954167,,,,1
+BKPR,Pristina International Airport,medium_airport,42.573611,21.035556,,,,0
+LFDV,Verac,medium_airport,46.327778,0.255539,,,,0
+LFEZ,Malzeville,medium_airport,48.794444,6.277778,,,,0
+EDSK,Kehl-Sundheim,medium_airport,48.636111,7.852778,,,,0
+EPNL,Lososina Dolna,medium_airport,49.855417,20.685417,,,,0
+LYVR,Vrsac Airport,medium_airport,45.147778,21.309722,,,,0
+LTBX,Samandra Air Base,medium_airport,40.993265,29.218652,,,,0
+LOLC,Scharnstein,medium_airport,48.036111,13.994444,,,,0
+LIDG,Lugo Di Romagna,medium_airport,44.525,11.9,,,,0
+UMKK,Khrabrovo,medium_airport,54.882656,20.586646,,,,0
+EGXY,RAF Syerston,medium_airport,53.023333,-0.911667,,,,0
+LFOV,Entrammes Airport,medium_airport,48.066667,-0.766667,,,,0
+EDMD,Dachau-Grobenried,medium_airport,48.336111,11.480556,,,,0
+LFBT,Tarbes Ossun Lourdes Airport,medium_airport,43.186508,0.003368,,,,0
+EDVN,Northeim,medium_airport,51.766667,10.09,,,,0
+LFBE,Roumanieres Airport,medium_airport,44.85,0.483333,,,,0
+LKJC,Jicin,medium_airport,50.55,15.480556,,,,0
+DAAS,Setif Airport,medium_airport,36.181389,5.331111,,,,0
+LOXN,Wiener Neustadt West,medium_airport,47.839417,16.221583,,,,0
+EDRW,Wienau,medium_airport,50.713889,7.688889,,,,0
+ETNW,Wunstorf Ab,medium_airport,52.523333,9.521667,,,,0
+LRCL,Avram Iancu Cluj International Airport,medium_airport,46.782061,23.687014,,,,0
+UKLH,Khmelnitskiy Airport,medium_airport,49.416667,27.0,,,,0
+LSZP,Biel-Kappelen,medium_airport,47.141667,7.35,,,,0
+LFQO,Marcq-En-Baroeul,medium_airport,50.730556,3.168457,,,,0
+LOLO,Linz Ost,medium_airport,48.3,14.35,,,,0
+LRSV,Suceava Airport,medium_airport,47.685773,26.351656,,,,0
+LGMT,Mytilene International Airport,medium_airport,39.053867,26.603171,,,,0
+EDNB,Arnbruck,medium_airport,49.201667,13.0,,,,0
+LILV,Valbrembo,medium_airport,45.75,9.688889,,,,0
+LIQN,Rieti Mil,medium_airport,42.511111,12.852778,,,,0
+EBAW,Antwerp International Airport,medium_airport,51.18916,4.450672,,,,0
+LFGK,Joigny,medium_airport,48.1,3.472124,,,,0
+EGNV,Teesside International Airport,medium_airport,54.512226,-1.434013,,,,0
+LFDR,Floudes,medium_airport,44.580556,-0.111154,,,,0
+LDSS,Sinj,medium_airport,43.85,16.702778,,,,0
+LIPS,Istrana Mil,medium_airport,45.7,12.227778,,,,0
+EPRZ,Rzeszow International Airport,medium_airport,50.115248,22.031331,,,,0
+EPST,Turbia,medium_airport,50.725139,22.131528,,,,0
+EDFN,Marburg-Schonstadt,medium_airport,50.938333,8.936667,,,,0
+LFLV,Charmeil Airport,medium_airport,46.165556,3.409722,,,,0
+LSZR,Altenrhein Airport,medium_airport,47.483333,9.566667,,,,0
+LGMG,Megara Army,medium_airport,38.127778,23.366667,,,,0
+LSZT,Lommis,medium_airport,47.594444,9.030556,,,,0
+LFPB,Le Bourget Airport,medium_airport,48.964426,2.441525,,,,0
+EDRG,Gottschied,medium_airport,49.877778,7.380556,,,,0
+EDMO,Oberpfaffenhofen Airport,medium_airport,48.083333,11.283333,,,,0
+EDCD,Cottbus Airport,medium_airport,51.770278,14.299167,,,,0
+EDKL,Leverkusen Airport,medium_airport,51.014449,7.006803,,,,0
+LEVX,Vigo Airport,medium_airport,42.224551,-8.634025,,,,0
+LFBX,Perigueux Airport,medium_airport,45.183333,0.716667,,,,0
+EDPE,Eichstatt,medium_airport,48.969444,11.322222,,,,0
+LOAS,Spitzerberg,medium_airport,48.122222,16.952778,,,,0
+LRBM,Baia Mare Airport,medium_airport,47.660265,23.467044,,,,0
+ESGS,Nasinge,medium_airport,59.025,11.461111,,,,0
+LFKS,Solenzara Airport,medium_airport,41.883333,9.383333,,,,0
+ETIC,Grafenwohr Aaf,medium_airport,49.833333,12.016667,,,,0
+LFKT,Corte,medium_airport,42.358333,9.288889,,,,0
+LJCE,Cerklje Mil,medium_airport,46.013889,15.533333,,,,0
+EGPK,Glasgow Prestwick Airport,medium_airport,55.508432,-4.611286,,,,0
+LFES,Scaer,medium_airport,48.097222,-3.775792,,,,0
+LTFA,Kaklic Ab,medium_airport,38.588889,27.044444,,,,0
+LIRZ,Perugia San Francesco d'Assisi – Umbria International Airport,medium_airport,43.133333,12.366667,,,,0
+EGNL,Walney Island Airport,medium_airport,54.116667,-3.233333,,,,0
+LZNI,Nitra,medium_airport,48.394444,18.277778,,,,0
+EGPO,Stornoway Airport,medium_airport,58.213626,-6.321995,,,,0
+EDPQ,Schmidgaden/Oberpfalz Airport,medium_airport,49.558333,12.233333,,,,0
+LAKU,Kukes International Airport,medium_airport,42.032833,20.414944,,,,0
+LFQT,Merville/Calonne Airport,medium_airport,50.616667,2.65,,,,0
+ESGJ,Jonkoping Airport,medium_airport,57.750101,14.070497,,,,0
+LFBC,Cazaux Ab,medium_airport,44.55,-1.266237,,,,0
+LFRQ,Pluguffan Airport,medium_airport,47.974444,-4.170833,,,,0
+EGFA,Aberporth,medium_airport,52.114722,-4.559444,,,,0
+EHTW,Enschede Airport Twente,medium_airport,52.271667,6.878333,,,,0
+LILG,Vergiate Airport,medium_airport,45.712974,8.700101,,,,0
+LFIP,Balestas,medium_airport,42.919444,0.455501,,,,0
+EGEC,Campbeltown Airport,medium_airport,55.436389,-5.686667,,,,0
+EDFR,Rothenburg O.D. Tauber,medium_airport,49.456667,10.238333,,,,0
+EGQS,RAF Lossiemouth,medium_airport,57.716667,-3.333333,,,,0
+ESKK,Karlskoga Airport,medium_airport,59.316667,14.55,,,,0
+EHTX,Texel International Airport,medium_airport,53.263889,4.841493,,,,0
+LYNS,Novi Sad Airport,medium_airport,45.385742,19.833892,,,,0
+EGKB,London Biggin Hill Airport,medium_airport,51.333333,0.033333,,,,0
+EDDG,Munster Osnabruck International Airport,medium_airport,52.130053,7.694928,,,,0
+LKTC,Tocna,medium_airport,50.002778,14.505556,,,,0
+LKPN,Podhorany,medium_airport,49.991667,15.697222,,,,0
+EITM,Trim Aerodrome,medium_airport,53.574573,-6.740701,,,,0
+LGRP,Rhodes Airport,medium_airport,36.401866,28.090677,,,,0
+EGHI,Southampton Airport,medium_airport,50.950725,-1.361318,,,,0
+LFHA,Le Broc,medium_airport,45.65,3.277319,,,,0
+LGSK,Skiathos Airport,medium_airport,39.180556,23.505556,,,,0
+LFQN,Wizernes,medium_airport,50.844444,2.257454,,,,0
+EGSF,Peterborough/Conington,medium_airport,52.480556,-0.261269,,,,0
+EPRJ,Rzeszow,medium_airport,50.152778,22.05,,,,0
+LDOS,Osijek Airport,medium_airport,45.465883,18.807212,,,,0
+EDTL,Lahr Airport,medium_airport,48.333333,7.883333,,,,0
+LZPP,Piestany Airport,medium_airport,48.623731,17.82808,,,,0
+LIPH,Treviso Airport,medium_airport,45.655113,12.204444,,,,0
+LFEF,Dierre,medium_airport,47.413889,1.025594,,,,0
+EDTX,Weckrieden,medium_airport,49.2,9.925,,,,0
+LSGS,Sion Airport,medium_airport,46.21725,7.322294,,,,0
+LFMW,Villeneuve,medium_airport,43.422222,1.959516,,,,0
+EDGM,Mosbach-Lohrbach,medium_airport,49.538889,9.188889,,,,0
+LFRG,Saint Gatien Airport,medium_airport,49.362778,0.164167,,,,0
+LGPZ,Aktion Airport,medium_airport,38.926389,20.765833,,,,0
+LTBT,Akhisar Ab,medium_airport,38.883333,27.844444,,,,0
+EGQL,Leuchars Station (Army),medium_airport,56.366667,-2.866667,,,,0
+LFTW,Garons Airport,medium_airport,43.75,4.416667,,,,0
+EGDW,Merryfield Navy,medium_airport,51.075,-2.956462,,,,0
+ENNO,Notodden Airport,medium_airport,59.564869,9.215656,,,,0
+EPMI,Miroslawiec Mil Ab,medium_airport,53.3950996,16.0827999,,,,0
+EDSL,Blumberg,medium_airport,47.95,8.706667,,,,0
+EPLB,Lublin Airport,medium_airport,51.231944,22.690278,,,,1
+LFPX,Villepreux,medium_airport,48.936111,2.119944,,,,0
+EYPR,Pociunai,medium_airport,54.655,24.058333,,,,0
+LSZK,Speck-Fehraltorf Airport,medium_airport,47.376372,8.760538,,,,0
+LSMF,Mollis Mil,medium_airport,47.186111,9.2,,,,0
+EDLW,Dortmund Airport,medium_airport,51.514826,7.613139,,,,0
+LYBT,Batajnica Airbase,medium_airport,44.935278,20.2575,,,,0
+EDHC,Rehbeck,medium_airport,53.151667,11.241667,,,,0
+EGWC,RAF Cosford,medium_airport,52.7,-2.354857,,,,0
+LKSZ,Sazena,medium_airport,50.397222,14.338889,,,,0
+EGKA,Shoreham Airport,medium_airport,50.833333,-0.3,,,,0
+LFSD,Dijon Airport,medium_airport,47.270833,5.088889,,,,0
+EDCA,Anklam,medium_airport,53.968333,13.731667,,,,0
+EDGH,Hettstadt,medium_airport,49.936111,9.869444,,,,0
+LICG,Pantelleria Airport,medium_airport,36.813611,11.966111,,,,0
+EEKA,Kardla Airport,medium_airport,58.994917,22.824971,,,,0
+LFKC,Sainte Catherine Airport,medium_airport,42.527778,8.791667,,,,0
+EPJG,Jelenia Gora,medium_airport,51.03825,15.805083,,,,0
+LFNX,La Tour-Sur-Orb,medium_airport,43.708333,3.2544,,,,0
+LFPE,Esbly,medium_airport,49.027778,2.85333,,,,0
+EGXC,RAF Coningsby,medium_airport,53.18,-0.30997,,,,0
+LFGJ,Dole-Jura Airport,medium_airport,47.038254,5.428719,,,,0
+EDGZ,Weinheim/Bergstrasse,medium_airport,49.575,8.711667,,,,0
+EPRG,Gotartowice,medium_airport,50.109167,18.734167,,,,0
+EDNS,Schwabmunchen,medium_airport,48.293333,10.728333,,,,0
+LFEM,Vimory,medium_airport,48.055556,2.71009,,,,0
+LAKV,Kuçovë AB,medium_airport,40.771944,19.901889,,,,0
+LIPI,Rivolto Mil,medium_airport,46.116667,13.1,,,,0
+EDBX,Gorlitz,medium_airport,51.238889,14.952778,,,,0
+LOXA,Aigen Mil,medium_airport,47.675,14.272222,,,,0
+EGPN,Dundee Airport,medium_airport,56.454091,-3.014531,,,,0
+LFMK,Carcassonne Airport,medium_airport,43.215476,2.308594,,,,0
+EKSS,Samso,medium_airport,55.944444,10.736111,,,,0
+EPGI,Lisie Katy,medium_airport,53.594194,18.99325,,,,0
+EDLN,Monchengladbach Airport,medium_airport,51.22972,6.51097,,,,0
+EPRP,Piastow,medium_airport,51.590111,21.200333,,,,0
+EDKW,Kuntrop,medium_airport,51.433333,7.827778,,,,0
+LZKZ,Barca Airport,medium_airport,48.666667,21.25,,,,0
+EKRK,Roskilde Airport,medium_airport,55.589721,12.128183,,,,0
+LKMI,Mikulovice,medium_airport,50.316667,17.425,,,,0
+EGFH,Swansea Airport,medium_airport,51.601705,-4.066233,,,,0
+EDRO,Schweighofen,medium_airport,49.166667,8.05,,,,0
+LTBA,Istanbul Ataturk Airport,medium_airport,40.976921,28.8146,,,,0
+EKSB,Sonderborg Airport,medium_airport,54.964444,9.791731,,,,0
+LYSM,Sremska Mitrovica Airport,medium_airport,45.036544,19.659878,,,,0
