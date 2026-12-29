@@ -2,10 +2,53 @@
 
 Projekt realizowany w ramach przedmiotu **Badania Operacyjne 2 (BO2)** na kierunku Automatyka i Robotyka (Semestr 5). Celem programu jest wyznaczanie optymalnych tras lotniczych generujących największy zysk.
 
-Problem: jeden samolot startuje z bazy (domyślnie `EPWA`), wykonuje loty między lotniskami w horyzoncie 30 dni (2880 slotów po 15 min) i musi skończyć harmonogram w bazie. Maksymalizowany jest zysk operacyjny (przychód z biletów minus koszty zmienne lotów). Rozwiązujemy go dwiema metodami:
+Jeden samolot startuje z bazy (domyślnie `EPWA`), wykonuje loty między lotniskami w horyzoncie 30 dni (2880 slotów po 15 min) i musi skończyć harmonogram w bazie. Maksymalizowany jest zysk operacyjny (przychód z biletów minus koszty zmienne lotów). Dostępne są trzy metody.
 
 * **DP** (`exact.py`) – dokładny solver programowania dynamicznego (służy też jako wyrocznia w testach),
 * **heurystyka** (`search.py`) – lokalne przeszukiwanie z wieloma startami (`empty`, `farthest`, `profit_cost`, `profit_time`) i czterema operatorami sąsiedztwa (`shift`, `loop`, `detour`, `remove`).
+* **symulowane wyżarzanie** (`annealing.py`) – te same ruchy, trzy krzywe chłodzenia, opcjonalny stały mnożnik temperatury oraz zapis najlepszego planu.
+
+## Wersja lokalna z wyżarzaniem
+
+[Raport PDF z wykresami](output/pdf/Master-SA.pdf) · [Dokumentacja w Markdown](docs/RAPORT.md) · [Dane i wyniki](research/sa)
+
+Gałąź `codex/master-sa` bazuje na `670afa5`. Zachowuje model cen i popytu z mastera, GUI oraz format eksportu. SA uruchamia się z terminala. Wydania z GitHuba opisane niżej dotyczą projektu bazowego.
+
+### Przykład bez pobierania danych z API
+
+W katalogu projektu w PowerShell uruchom poniższe polecenia. Po przygotowaniu środowiska obliczenia są lokalne.
+
+```powershell
+uv sync --frozen
+$env:PYTHONPATH = "src"
+$py = ".\.venv\Scripts\python.exe"
+& $py -m research.sa_demo
+& $py -m pytest -q
+```
+
+W `results/demo/plan.csv` znajdziesz 156 lotów i 11 188 027,27 zł zysku operacyjnego, a w `results/demo/trace.csv` wszystkie decyzje. Demo używa T0 = 500 zł i ziarna 30. Dla bazowej konfiguracji uruchom `& $py -m research.sa_demo --t0 10000 --out results/base`.
+
+### Badanie parametrów bez sieci
+
+```powershell
+& $py -m research.sa_study --out results/sa --repeats 30
+& $py -m research.sa_control --out results/sa --repeats 30
+& $py -m research.sa_analysis --out results/sa
+& $py -m research.sa_moves --out results/sa
+```
+
+Główne pomiary są w `research/sa/raw-*.csv`, zestawienia w `summary-*.csv`, dodatkowe próby w `control.csv`. Dane wejściowe `airports.csv` pochodzą z archiwalnej bazy projektu. Opcjonalne `& $py -m research.check_snapshot` wymaga pełnej historii Git. W ZIP wystarczają dołączone dane.
+
+### Wyżarzanie w CLI z aktualnymi stanami
+
+Po wygenerowaniu `src/dane/lotniska.csv` przez `& $py -m sql.scheduler` i `& $py -m sql.queries` można wykonać poniższe polecenia. Każde wywołanie ponownie pobiera stany OpenSky i nadpisuje `src/dane/wynik_harmonogramu.csv`.
+
+```powershell
+& $py -m samoloty_najw_zysk.cli --method sa --sa-steps 1200 --sa-t0 500 --sa-end 100 --sa-level 10 --sa-cooling geometric --seed 30
+& $py -m samoloty_najw_zysk.cli --method all-sa --iterations 30 --samples 10 --seed 30
+```
+
+`--method all` zachowuje DP i LS. `--method all-sa` dodaje SA. Domyślne SA stosuje start `profit_time`, T0 = 10 000 zł i Tk = 100 zł. Szczegóły opcji `--sa-start`, `--sa-cooling` i `--sa-alpha` znajdziesz w `--help` oraz w raporcie.
 
 ## 📦 Gotowe pliki do pobrania
 
@@ -49,6 +92,7 @@ Samoloty_Najw_Zysk/
 │       ├── initial.py         # Konstrukcje rozwiązań początkowych
 │       ├── moves.py           # Ruchy lokalne i naprawa harmonogramu
 │       ├── search.py          # Przeszukiwanie lokalne
+│       ├── annealing.py       # Symulowane wyżarzanie
 │       ├── exact.py           # Solver referencyjny DP
 │       └── cli.py             # Uruchamianie obliczeń z terminala
 ├── tests/
@@ -80,7 +124,7 @@ Samoloty_Najw_Zysk/
 
 ## 🚀 Uruchomienie projektu
 
-Wszystkie poniższe polecenia należy wykonywać w **głównym katalogu repozytorium** (`Samoloty_Najw_Zysk/`) – działa to identycznie na systemach **Windows, Linux oraz macOS**:
+Poniższe polecenia wykonaj w **głównym katalogu repozytorium** w Bash. Polecenia PowerShell znajdziesz na początku pliku.
 
 1. **Pobranie zależności i utworzenie środowiska wirtualnego:**
    ```bash
@@ -90,12 +134,12 @@ Wszystkie poniższe polecenia należy wykonywać w **głównym katalogu repozyto
 
 2. **Pobranie danych:**
    ```bash
-   uv run src/sql/scheduler.py
+   PYTHONPATH=src uv run python -m sql.scheduler
    ```
 
 3. **Utworzenie CSV z surowymi danymi lotnisk:**
      ```bash
-     uv run src/sql/queries.py
+     PYTHONPATH=src uv run python -m sql.queries
      ```
    *(Polecenie tworzy tylko `src/dane/lotniska.csv`; nie generuje tras, slotów, popytu ani zysków.)*
 
@@ -103,7 +147,7 @@ Wszystkie poniższe polecenia należy wykonywać w **głównym katalogu repozyto
    ```bash
    uv run python -m samoloty_najw_zysk.cli --method all
    ```
-   *(Optymalizator wczytuje lotniska z `src/dane/lotniska.csv` i anonimowo pobiera bieżące stany z OpenSky REST API. Dopuszczalne kierunki tworzy ze wszystkich par w zasięgu 6150 km. Samoloty na ziemi w promieniu 10 km od lotnisk zwiększają bazowy popyt (do limitu modelu); dane API są bieżącą aktywnością, nie historią tras. Dostępne metody: `dp`, `heuristic` i `all`. Podsumowania i loty zapisuje do `src/dane/wynik_harmonogramu.csv` (kwoty w PLN, sloty oraz opis czasu).)*
+   *(Optymalizator wczytuje lotniska z `src/dane/lotniska.csv` i anonimowo pobiera bieżące stany z OpenSky REST API. Dopuszczalne kierunki tworzy ze wszystkich par w zasięgu 6150 km. Samoloty na ziemi w promieniu 10 km od lotnisk zwiększają bazowy popyt do limitu modelu. Dostępne są `dp`, `heuristic`, `all`, `sa` i `all-sa`. Podsumowania i loty zapisuje do `src/dane/wynik_harmonogramu.csv` (kwoty w PLN, sloty oraz opis czasu).)*
 
 5. **Uruchomienie GUI:**
    ```bash
@@ -112,11 +156,7 @@ Wszystkie poniższe polecenia należy wykonywać w **głównym katalogu repozyto
 
 ## 🧪 Testy
 
-Jednorazowo należy dodać `pytest` jako zależność developerską (zapisze się w `pyproject.toml` i `uv.lock`):
-
-```bash
-uv add --dev pytest
-```
+`pytest` znajduje się w grupie zależności deweloperskich w `pyproject.toml`.
 
 Uruchamianie:
 
@@ -130,6 +170,8 @@ uv run pytest tests/test_exact_vs_bruteforce.py -v
 
 | Plik | Co sprawdza |
 |---|---|
+| `test_annealing.py` | Parametry i przebieg SA, legalność harmonogramów, powtarzalność, granice oraz zgodność CLI. |
+| `test_sa_study.py` | Pomiary, harmonogramy i decyzje z dołączonych śladów. |
 | `test_optimization.py` | Przepływ end-to-end na 3 lotniskach: CSV → problem → solver DP → zapis wyników; mock REST API OpenSky. |
 | `test_unit_calculations.py` | „Ręczna symulacja” na 2 lotniskach na równiku: dystans (haversine, antypody, ±180°), czas lotu w slotach, koszt, popyt, cena biletu, zysk, limit pojemności i bonusu aktywności, ręcznie ułożony cykl A→B→A, harmonogramy niepoprawne odrzucane przez walidator. |
 | `test_exact_vs_bruteforce.py` | Instancje ze znanym optimum liczonym ręcznie (jeden cykl, dwa cykle, same trasy nieopłacalne) oraz porównanie solvera DP z niezależnym brute force (`oracle.py`) na 48 losowych małych instancjach (2–4 lotnisk). |

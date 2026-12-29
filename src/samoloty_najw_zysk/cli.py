@@ -3,6 +3,7 @@ import csv
 from dataclasses import dataclass
 from pathlib import Path
 
+from .annealing import COOLING, STARTS, SAConfig, anneal, initial_schedule
 from .calculations import monthly_result_grosz
 from .data_loader import DEFAULT_AIRPORTS_CSV, build_problem
 from .exact import solve_exact
@@ -114,19 +115,44 @@ def main() -> None:
     parser.add_argument("--hub", default="EPWA", help="Kod ICAO bazy (domyślnie EPWA).")
     parser.add_argument(
         "--method",
-        choices=("dp", "heuristic", "all"),
+        choices=("dp", "heuristic", "all", "sa", "all-sa"),
         default="all",
-        help="Solver dokładny, heurystyka lokalna albo oba.",
+        help="all zachowuje DP i LS, sa uruchamia wyżarzanie, all-sa łączy trzy metody.",
     )
     parser.add_argument("--iterations", type=int, default=600)
     parser.add_argument("--samples", type=int, default=24)
     parser.add_argument("--seed", type=int)
+    sa = parser.add_argument_group("Symulowane wyżarzanie")
+    sa.add_argument("--sa-start", choices=STARTS, default="profit_time")
+    sa.add_argument("--sa-steps", type=int, default=SAConfig.steps)
+    sa.add_argument(
+        "--sa-t0", type=float, default=SAConfig.initial_pln, help="Temperatura początkowa w PLN"
+    )
+    sa.add_argument(
+        "--sa-end", type=float, default=SAConfig.final_pln, help="Temperatura końcowa w PLN"
+    )
+    sa.add_argument("--sa-cooling", choices=COOLING, default=SAConfig.cooling)
+    sa.add_argument("--sa-level", type=int, default=SAConfig.per_level, help="Próby na poziom")
+    sa.add_argument("--sa-alpha", type=float, help="Opcjonalny mnożnik geometryczny na poziom")
     args = parser.parse_args()
+
+    if args.method in {"sa", "all-sa"}:
+        try:
+            config = SAConfig(
+                steps=args.sa_steps,
+                initial_pln=args.sa_t0,
+                final_pln=args.sa_end,
+                cooling=args.sa_cooling,
+                per_level=args.sa_level,
+                alpha=args.sa_alpha,
+            )
+        except ValueError as error:
+            parser.error(str(error))
 
     problem = build_problem(hub=args.hub)
     results: list[OptimizationResult] = []
 
-    if args.method in {"dp", "all"}:
+    if args.method in {"dp", "all", "all-sa"}:
         exact = solve_exact(problem)
         results.append(
             OptimizationResult(
@@ -136,7 +162,7 @@ def main() -> None:
             )
         )
 
-    if args.method in {"heuristic", "all"}:
+    if args.method in {"heuristic", "all", "all-sa"}:
         heuristic = optimize(
             problem,
             iterations=args.iterations,
@@ -149,6 +175,18 @@ def main() -> None:
                 schedule=heuristic.schedule,
                 operating_profit_grosz=heuristic.operating_profit_grosz,
                 heuristic_start=heuristic.start_name,
+            )
+        )
+
+    if args.method in {"sa", "all-sa"}:
+        start = initial_schedule(problem, args.sa_start)
+        result = anneal(problem, start, config, args.seed)
+        results.append(
+            OptimizationResult(
+                method="sa",
+                schedule=result.schedule,
+                operating_profit_grosz=result.operating_profit_grosz,
+                heuristic_start=args.sa_start,
             )
         )
 
