@@ -8,6 +8,44 @@ Jeden samolot startuje z bazy (domyślnie `EPWA`), wykonuje loty między lotnisk
 * **heurystyka** (`search.py`) – lokalne przeszukiwanie z wieloma startami (`empty`, `farthest`, `profit_cost`, `profit_time`) i czterema operatorami sąsiedztwa (`shift`, `loop`, `detour`, `remove`).
 * **symulowane wyżarzanie** (`annealing.py`) – te same ruchy, trzy krzywe chłodzenia, opcjonalny stały mnożnik temperatury oraz zapis najlepszego planu.
 
+## Losowy start i SA bez window i retime
+
+[Raport PDF](output/pdf/SA-losowy-start.pdf) · [Word](output/SA-losowy-start.docx) · [Wyniki CSV](research/plain) · [Plan doświadczeń](research/plain_design.py) · [Testy](tests/test_plain.py)
+
+Na stronie 1 znajdziesz porównanie SA i LS10 na 12 pełnych grafach. Strony 2–3 wyjaśniają rolę akceptacji pogorszeń. Strony 4–10 pokazują wykresy temperatur, prawdopodobieństwa, mnożnika chłodzenia, budżetu i czasu. Strony 11–14 dotyczą ruchów, wag oraz wrażliwości, a strony 15–16 pokazują sprawdzenie na nowych planach i wnioski.
+
+W tej serii **bazowe SA** startuje z [losowego spójnego planu](research/random_profile.py). Losowanie kierunku i oczekiwania nie odczytuje zysków. Ustawienia to 1 200 prób, 10 prób na poziom, chłodzenie geometryczne z 10 000 do 100 zł i wagi `1 1 1 1 0 0 0`. Dodatkowy ruch `replace` z lokalnym doborem godzin występuje jedynie w badaniu operatorów. Badanie korzysta z osobnych wywołań solverów. GUI i jego domyślne ustawienia pozostają bez zmian.
+
+Każda grupa ma 30 startów. Numer profilu i mieści się w przedziale 0–29.
+
+* `validation` obejmuje 100, 200, 500 i 1 000 lotnisk na 1, 7 i 30 dni. Ziarno startu to 301000 + i, a wyszukiwania 401000 + 2i oraz kolejna liczba. Panel `confirm` sprawdza na tych samych planach sam shift oraz sam replace.
+* `sweep` porównuje parametry na 200 × 1, 200 × 7 oraz 1 000 × 30. Ziarna wynoszą 501000 + i i 601000 + i. Panel `p0` ponownie używa tych samych par i przelicza prawdopodobieństwo przyjęcia straty 10 000 zł na temperaturę początkową.
+* `holdout` sprawdza wybrane ustawienia na tych trzech sieciach przy nowych ziarnach 701000 + i oraz 801000 + i. Największa przewaga nad LS10 wystąpiła na jednej dobie przy liniowym chłodzeniu z 200 000 do 100 zł. Dla tygodnia i miesiąca lepszą średnią miało LS10.
+
+### Odtworzenie pomiarów
+
+Uruchom w katalogu projektu. Wystarczy dołączony wycinek [lotnisk](research/dense/airports.csv) i [wartości DP](research/dense/info.csv). Nie potrzeba bazy SQLite ani połączenia z OpenSky. NumPy służy do obliczeń na dużych grafach. Krótka próba obejmuje jeden profil i sześć konfiguracji, każdą z dwoma ziarnami wyszukiwania.
+
+```powershell
+uv run --frozen --with numpy==2.5.5 python -m research.plain_bench --cases 200x1 --profiles 0 --panels validation --out results/plain/demo
+uv run --frozen python -m pytest -q
+```
+
+Pełna seria obejmuje 15 300 wywołań. Pierwsze polecenie może pracować długo. Wyniki trafią do `results/plain`, a dołączona seria w `research/plain` pozostanie bez zmian.
+
+```powershell
+uv run --frozen --with numpy==2.5.5 python -m research.plain_bench
+uv run --frozen python -m research.plain_summary
+uv run --frozen --with numpy==2.5.5 python -m research.plain_curves
+```
+
+* [plain_bench.py](research/plain_bench.py) sprawdza każdy start i wynik. [raw.csv](research/plain/raw.csv) przechowuje `initial`, `best`, `dp` i `final_grosz` w groszach. `cpu_ms` i `wall_ms` mierzą czas procesora i czas rzeczywisty wywołania. Podczas badania równolegle pracowało kilka procesów. Do porównania jakości obie metody dostają tyle samo prób.
+* [plain_summary.py](research/plain_summary.py) łączy wyniki po `case, panel, run`. [axes.csv](research/plain/axes.csv) przypisuje nastawę do konfiguracji. Wspólne konfiguracje kilku wykresów są mierzone jednokrotnie w danym panelu. W [summary.csv](research/plain/summary.csv) pole `gap` jest średnią luką do DP w procentach, `sd` odchyleniem standardowym luk pojedynczych biegów, `losses` średnią liczbą przyjętych pogorszeń, a `accept_pct` udziałem przyjętych pogorszeń we wszystkich propozycjach pogarszających zysk.
+* [pairs.csv](research/plain/pairs.csv) podaje przewagę SA wobec `vs` przy tym samym budżecie i wagach. Pola `ref_panel, ref_run` wskazują konkurenta. `adv_pp` to 100 × (zysk SA − zysk konkurenta) / DP. `wins, ties, losses` liczą porównania po uśrednieniu w obrębie startu. Przedziały `low_pp, high_pp` pochodzą z 5 000 losowań całych profili z powtórzeniami, ziarno 8011.
+* [plain_curves.py](research/plain_curves.py) zapisuje co 50 prób zysk bieżący i rekord w plikach `curves-*.csv`. [curves.csv](research/plain/curves.csv) pokazuje uśrednione luki do DP. Odtworzenia sprawdzają rekord każdego przebiegu względem pomiaru bez zapisu śladu.
+
+Raport i osobne obrazy można ponownie wygenerować na Windows z fontami Arial poleceniem `uv run --frozen --with python-docx --with pillow python docs/raport_plain.py`. Skrypt czyta serię z `research/plain`, odtwarza DOCX w `output` i zapisuje obrazy w `results/plain/wykresy`. Komentarze liczbowe dotyczą opublikowanej tu serii. PDF wyeksportowano z Worda.
+
 ## Analiza wrażliwości SA
 
 [Raport PDF](output/pdf/Wrazliwosc-SA.pdf) · [Word](output/Wrazliwosc-SA.docx) · [Atlas ruchów PDF](output/pdf/Atlas-ruchow-SA.pdf) · [Atlas Word](output/Atlas-ruchow-SA.docx) · [Interaktywne wykresy](docs/Wykresy-SA.html) · [Wyniki CSV](research/sa_grid)
