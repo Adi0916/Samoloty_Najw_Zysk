@@ -6,6 +6,7 @@ from .initial import construct_greedy, construct_profit_time
 from .models import FlightSchedule, Problem
 from .moves import sample_neighbor
 from .neighborhoods import sampler
+from .weights import weighted_sampler
 
 
 @dataclass(frozen=True)
@@ -25,6 +26,7 @@ def improve(
     rng: random.Random | None = None,
     *,
     moves: str = "classic",
+    weights: tuple[float, ...] | None = None,
 ) -> SearchResult:
     if iterations < 0:
         raise ValueError("Liczba iteracji nie może być ujemna.")
@@ -32,6 +34,10 @@ def improve(
         raise ValueError("Liczba próbek sąsiedztwa musi być dodatnia.")
 
     neighbor = sample_neighbor if moves == "classic" else sampler(moves)
+    if weights is not None:
+        if moves != "classic":
+            raise ValueError("Wybierz albo zestaw ruchów, albo wagi LS.")
+        neighbor = weighted_sampler(weights)
     random_source = rng or random.Random()
     current = start
     current_profit = schedule_profit_grosz(problem, current)

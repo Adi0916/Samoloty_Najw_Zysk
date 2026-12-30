@@ -8,6 +8,35 @@ Jeden samolot startuje z bazy (domyślnie `EPWA`), wykonuje loty między lotnisk
 * **heurystyka** (`search.py`) – lokalne przeszukiwanie z wieloma startami (`empty`, `farthest`, `profit_cost`, `profit_time`) i czterema operatorami sąsiedztwa (`shift`, `loop`, `detour`, `remove`).
 * **symulowane wyżarzanie** (`annealing.py`) – te same ruchy, trzy krzywe chłodzenia, opcjonalny stały mnożnik temperatury oraz zapis najlepszego planu.
 
+## Analiza wrażliwości SA
+
+[Raport PDF](output/pdf/Wrazliwosc-SA.pdf) · [Word](output/Wrazliwosc-SA.docx) · [Atlas ruchów PDF](output/pdf/Atlas-ruchow-SA.pdf) · [Atlas Word](output/Atlas-ruchow-SA.docx) · [Interaktywne wykresy](docs/Wykresy-SA.html) · [Wyniki CSV](research/sa_grid)
+
+Na pierwszej stronie raportu jest ranking wrażliwości. Strony 3–8 pokazują wpływ ruchów, wag, startu, temperatur, chłodzenia i budżetu. Strony 9–11 zestawiają SA i LS. Atlas pokazuje zmiany tras oraz czasy operatorów. Panel HTML działa po otwarciu z dysku. W widoku 200 × 7 lub 1000 × 30 kliknij wybrany ruch, aby zobaczyć również porównanie z LS.
+
+Wagi SA podaje się w kolejności `shift loop detour remove retime replace window`. Domyślne tryby sprzed rozszerzenia nadal działają. Przy jawnych wagach zero wyklucza ruch nawet wtedy, gdy pozostałe nie mogą zbudować planu. W przypadku pustego startu dopuszczaj `loop`. Opcja `--sa-weights` dotyczy wyłącznie SA. Badanie LS korzysta z osobnego wywołania funkcji `improve` z tym samym wektorem.
+
+```powershell
+uv sync --frozen
+uv run --frozen python -m pytest -q
+uv run --frozen python -m research.sa_demo --t0 10000 --sa-weights 1 1 1 1 1 1 6 --out results/demo-M50
+uv run --frozen python -m research.sa_demo --sa-weights 0 0 0 0 0 0 1 --out results/only-window
+uv run --frozen python -m research.sa_demo --start empty --t0 10000 --sa-weights 0 1 0 0 0 0 9 --out results/loop-window
+```
+
+W demonstracji używamy 10 portów. Pełne badania odtwarza się oddzielnie. Poniższe polecenia należy wykonać po kolei z katalogu projektu. Wykorzystują zapisane dane i dokładne wyniki DP z `research/dense`. Obliczenia na dużych grafach wymagają więcej czasu i pamięci.
+
+```powershell
+uv run --frozen --with numpy==2.5.5 python -m research.sa_factorial
+uv run --frozen --with numpy==2.5.5 python -m research.sa_replay
+uv run --frozen python -m research.sa_summary
+uv run --frozen --with numpy==2.5.5 python -m research.sa_context
+```
+
+Własne wyniki trafiają do `results/sa_grid`. W repozytorium pozostaje sprawdzona seria w `research/sa_grid`. Plik `groups.csv` wiąże wykres i wartość parametru z parą `case, label` w `summary.csv`. Ten sam klucz z ziarnem identyfikuje przebieg w `raw.csv`. W `context.csv` klucz obejmuje też metodę. Czas CPU serii głównej uwzględnia tworzenie śladu. Porównanie SA i LS w `context-summary.csv` używa odrębnych pomiarów bez tego śladu. Czasy zależą od sprzętu i obciążenia.
+
+Do odtworzenia panelu z załączonych CSV użyj `python docs/wykresy_sa.py`. Do odtworzenia dokumentów i PNG w Windows służy `uv run --frozen --with python-docx --with pillow python docs/raport_sa.py` z zainstalowanymi czcionkami Arial. To polecenie odtwarza oba pliki DOCX w `output` i archiwa ilustracji w `results/sa_grid`. PDF wyeksportowano przez Word. Numery wierszy w starszych sprawozdaniach dotyczą wcześniejszych rewizji. Aktualny przewodnik HTML wskazuje kod dołączony do tej wersji.
+
 ## Badania ruchów, losowych startów i przyjmowania strat
 
 [Sprawozdanie Word](output/Sprawozdanie-BO2.docx) · [PDF z 18 wykresami](output/pdf/Sprawozdanie-BO2.pdf) · [Przewodnik po 18 plikach kodu](docs/Kod-krok-po-kroku.html) · [Wyniki CSV](research/moves)

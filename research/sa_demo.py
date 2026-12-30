@@ -7,6 +7,7 @@ from pathlib import Path
 from samoloty_najw_zysk.annealing import COOLING, STARTS
 from samoloty_najw_zysk.cli import OptimizationResult, write_results_csv
 from samoloty_najw_zysk.neighborhoods import MODES
+from samoloty_najw_zysk.weights import add_weights_argument
 
 from .sa_study import SAConfig, anneal, initial_schedule, problem_for, write_csv
 
@@ -22,11 +23,20 @@ def main():
     parser.add_argument("--level", type=int, default=SAConfig.per_level)
     parser.add_argument("--cooling", choices=COOLING, default=SAConfig.cooling)
     parser.add_argument("--alpha", type=float)
+    add_weights_argument(parser)
     parser.add_argument("--out", type=Path, default=Path("results/demo"))
     args = parser.parse_args()
+    if args.sa_weights and args.moves != "classic":
+        parser.error("Wybierz albo --moves, albo --sa-weights.")
     try:
         cfg = SAConfig(
-            args.steps, args.t0, args.end, args.cooling, args.level, args.alpha
+            args.steps,
+            args.t0,
+            args.end,
+            args.cooling,
+            args.level,
+            args.alpha,
+            weights=args.sa_weights,
         )
     except ValueError as exc:
         parser.error(str(exc))

@@ -10,6 +10,7 @@ from .models import FlightSchedule, Problem
 from .moves import sample_neighbor
 from .neighborhoods import sampler
 from .validation import validate_schedule
+from .weights import checked_weights, weighted_proposal
 
 STARTS = ("empty", "farthest", "profit_cost", "profit_time")
 COOLING = ("geometric", "linear", "reciprocal")
@@ -23,8 +24,11 @@ class SAConfig:
     cooling: str = "geometric"
     per_level: int = 10
     alpha: float | None = None
+    weights: tuple[float, ...] | None = None
 
     def __post_init__(self):
+        if self.weights is not None:
+            object.__setattr__(self, "weights", checked_weights(self.weights))
         if any(type(n) is not int or n < 1 for n in (self.steps, self.per_level)):
             raise ValueError(
                 "Liczba prób i długość poziomu muszą być dodatnimi liczbami całkowitymi."
@@ -71,6 +75,7 @@ class Step:
     decision: str
     current_grosz: int
     best_grosz: int
+    operator: str | None = None
 
 
 @dataclass(frozen=True)
@@ -115,6 +120,8 @@ def anneal(
     """Zwróć najlepszy plan, wliczając do porównania pusty plan o wartości zero."""
     if errors := validate_schedule(start, problem):
         raise ValueError("Niepoprawny start. " + " ".join(errors))
+    if config.weights is not None and moves != "classic":
+        raise ValueError("Wybierz albo zestaw ruchów, albo wagi SA.")
     neighbor = sample_neighbor if moves == "classic" else sampler(moves)
     rng = random.Random(seed)
     current = start
@@ -130,7 +137,11 @@ def anneal(
 
     for i in range(config.steps):
         temperature = config.temperature(i)
-        candidate = neighbor(problem, current, rng)
+        operator = None
+        if config.weights is None:
+            candidate = neighbor(problem, current, rng)
+        else:
+            operator, candidate = weighted_proposal(problem, current, rng, config.weights)
         value = delta = probability = draw = None
         if candidate is None:
             invalid += 1
@@ -169,6 +180,7 @@ def anneal(
                     decision,
                     score,
                     high,
+                    operator,
                 )
             )
 

@@ -10,6 +10,7 @@ from .exact import solve_exact
 from .models import FlightSchedule, Problem
 from .neighborhoods import MODES
 from .search import optimize
+from .weights import add_weights_argument
 
 
 OUTPUT_CSV_PATH = DEFAULT_AIRPORTS_CSV.with_name("wynik_harmonogramu.csv")
@@ -139,7 +140,10 @@ def main() -> None:
     sa.add_argument("--sa-cooling", choices=COOLING, default=SAConfig.cooling)
     sa.add_argument("--sa-level", type=int, default=SAConfig.per_level, help="Próby na poziom")
     sa.add_argument("--sa-alpha", type=float, help="Opcjonalny mnożnik geometryczny na poziom")
+    add_weights_argument(sa)
     args = parser.parse_args()
+    if args.sa_weights and (args.method not in {"sa", "all-sa"} or args.moves != "classic"):
+        parser.error("--sa-weights wymaga metody sa lub all-sa i zastępuje domyślne --moves.")
 
     if args.method in {"sa", "all-sa"}:
         try:
@@ -150,6 +154,7 @@ def main() -> None:
                 cooling=args.sa_cooling,
                 per_level=args.sa_level,
                 alpha=args.sa_alpha,
+                weights=args.sa_weights,
             )
         except ValueError as error:
             parser.error(str(error))

@@ -141,7 +141,16 @@ def sample_neighbor(
     schedule: FlightSchedule,
     rng: random.Random,
 ) -> FlightSchedule | None:
-    operator = rng.choice(("shift", "loop", "detour", "remove"))
+    return apply_operator(problem, schedule, rng, rng.choice(CLASSIC))
+
+
+CLASSIC = ("shift", "loop", "detour", "remove")
+
+
+def apply_operator(problem, schedule, rng, operator):
+    """Zastosuj tylko wskazany ruch, bez ponownego losowania rodziny."""
+    if operator not in CLASSIC:
+        raise ValueError(f"Nieznany ruch: {operator}")
     if operator == "shift":
         if not schedule.flights:
             return None
