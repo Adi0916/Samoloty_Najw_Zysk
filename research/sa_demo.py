@@ -6,6 +6,7 @@ from pathlib import Path
 
 from samoloty_najw_zysk.annealing import COOLING, STARTS
 from samoloty_najw_zysk.cli import OptimizationResult, write_results_csv
+from samoloty_najw_zysk.neighborhoods import MODES
 
 from .sa_study import SAConfig, anneal, initial_schedule, problem_for, write_csv
 
@@ -13,6 +14,7 @@ from .sa_study import SAConfig, anneal, initial_schedule, problem_for, write_csv
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--start", choices=STARTS, default="profit_time")
+    parser.add_argument("--moves", choices=MODES, default="classic")
     parser.add_argument("--seed", type=int, default=30)
     parser.add_argument("--steps", type=int, default=SAConfig.steps)
     parser.add_argument("--t0", type=float, default=500)
@@ -29,7 +31,14 @@ def main():
     except ValueError as exc:
         parser.error(str(exc))
     p = problem_for(10, 30)
-    result = anneal(p, initial_schedule(p, args.start), cfg, args.seed, record=True)
+    result = anneal(
+        p,
+        initial_schedule(p, args.start),
+        cfg,
+        args.seed,
+        record=True,
+        moves=args.moves,
+    )
     write_results_csv(
         [
             OptimizationResult(

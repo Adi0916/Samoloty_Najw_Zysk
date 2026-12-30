@@ -8,6 +8,7 @@ from .calculations import schedule_profit_grosz
 from .initial import construct_greedy, construct_profit_time
 from .models import FlightSchedule, Problem
 from .moves import sample_neighbor
+from .neighborhoods import sampler
 from .validation import validate_schedule
 
 STARTS = ("empty", "farthest", "profit_cost", "profit_time")
@@ -109,10 +110,12 @@ def anneal(
     seed: int | None = None,
     *,
     record: bool = False,
+    moves: str = "classic",
 ) -> SAResult:
     """Zwróć najlepszy plan, wliczając do porównania pusty plan o wartości zero."""
     if errors := validate_schedule(start, problem):
         raise ValueError("Niepoprawny start. " + " ".join(errors))
+    neighbor = sample_neighbor if moves == "classic" else sampler(moves)
     rng = random.Random(seed)
     current = start
     score = schedule_profit_grosz(problem, current)
@@ -127,7 +130,7 @@ def anneal(
 
     for i in range(config.steps):
         temperature = config.temperature(i)
-        candidate = sample_neighbor(problem, current, rng)
+        candidate = neighbor(problem, current, rng)
         value = delta = probability = draw = None
         if candidate is None:
             invalid += 1

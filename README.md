@@ -8,6 +8,34 @@ Jeden samolot startuje z bazy (domyślnie `EPWA`), wykonuje loty między lotnisk
 * **heurystyka** (`search.py`) – lokalne przeszukiwanie z wieloma startami (`empty`, `farthest`, `profit_cost`, `profit_time`) i czterema operatorami sąsiedztwa (`shift`, `loop`, `detour`, `remove`).
 * **symulowane wyżarzanie** (`annealing.py`) – te same ruchy, trzy krzywe chłodzenia, opcjonalny stały mnożnik temperatury oraz zapis najlepszego planu.
 
+## Badania ruchów, losowych startów i przyjmowania strat
+
+[Sprawozdanie Word](output/Sprawozdanie-BO2.docx) · [PDF z 18 wykresami](output/pdf/Sprawozdanie-BO2.pdf) · [Przewodnik po 18 plikach kodu](docs/Kod-krok-po-kroku.html) · [Wyniki CSV](research/moves)
+
+Otwórz przewodnik HTML w przeglądarce lokalnie. Wybierz plik oraz objaśnienie, żeby zobaczyć odpowiadające mu wiersze. W sprawozdaniu strony 4–8 opisują LS, ruchy i SA, strony 9–20 eksperymenty, a od strony 24 znajduje się komentarz do kodu.
+
+Opcja `--moves` dla LS i SA zachowuje domyślne `classic`. Warianty `retime` (zmiana godzin), `replace` (podmiana portu) i `window` (lokalne DP) losują wskazany ruch w połowie prób, a w pozostałych stosują klasykę. Wariant `smart` daje każdej z czterech rodzin prawdopodobieństwo 25%. Dla planu z mniej niż dwoma lotami zawsze działa klasyka.
+
+Wcześniejszy wariant `base` używa domyślnych ustawień SA, w tym 10 000 zł na początku, 100 zł na końcu i 1200 prób. W serii diagnostycznej `base` opisuje ustawienia temperatury i budżetu przy ruchach podanych w kolumnie `mode`. Wariant `cold` zachowuje remisy i odrzuca każde pogorszenie.
+
+### Odtworzenie doświadczeń bez OpenSky
+
+```powershell
+uv sync --frozen
+uv run --frozen python -m pytest -q
+uv run --frozen python -m research.sa_demo --moves window --out results/demo-window
+uv run --frozen python -m research.barrier
+uv run --frozen --with numpy==2.5.5 python -m research.move_bench
+uv run --frozen --with numpy==2.5.5 python -m research.move_budget
+uv run --frozen --with numpy==2.5.5 python -m research.move_temperature
+uv run --frozen --with numpy==2.5.5 python -m research.ls_walk
+uv run --frozen --with numpy==2.5.5 python -m research.move_random
+uv run --frozen --with numpy==2.5.5 python -m research.move_acceptance
+uv run --frozen --with numpy==2.5.5 python -m research.move_acceptance --random-start
+```
+
+Wyniki trafiają do `results/moves`, a dane porównawcze znajdują się w `research/moves`. W każdej z sześciu instancji `move_random` buduje 30 losowych, ciągłych harmonogramów od EPWA do EPWA. Plik `starts.csv` zawiera ich odcinki. Wszystkie metody dostają wspólny plan dla danego ziarna. Profil losowy jest częścią eksperymentu. Standardowe starty aplikacji i GUI pozostają bez zmian.
+
 ## Wersja lokalna z wyżarzaniem
 
 [Raport PDF z wykresami](output/pdf/Master-SA.pdf) · [Dokumentacja w Markdown](docs/RAPORT.md) · [Dane i wyniki](research/sa)

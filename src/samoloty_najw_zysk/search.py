@@ -5,6 +5,7 @@ from .calculations import schedule_profit_grosz
 from .initial import construct_greedy, construct_profit_time
 from .models import FlightSchedule, Problem
 from .moves import sample_neighbor
+from .neighborhoods import sampler
 
 
 @dataclass(frozen=True)
@@ -22,12 +23,15 @@ def improve(
     iterations: int = 600,
     neighbor_samples: int = 24,
     rng: random.Random | None = None,
+    *,
+    moves: str = "classic",
 ) -> SearchResult:
     if iterations < 0:
         raise ValueError("Liczba iteracji nie może być ujemna.")
     if neighbor_samples < 1:
         raise ValueError("Liczba próbek sąsiedztwa musi być dodatnia.")
 
+    neighbor = sample_neighbor if moves == "classic" else sampler(moves)
     random_source = rng or random.Random()
     current = start
     current_profit = schedule_profit_grosz(problem, current)
@@ -38,7 +42,7 @@ def improve(
         best_profit = current_profit
 
         for _ in range(neighbor_samples):
-            candidate = sample_neighbor(problem, current, random_source)
+            candidate = neighbor(problem, current, random_source)
             if candidate is None:
                 continue
             candidate_profit = schedule_profit_grosz(problem, candidate)
@@ -63,6 +67,8 @@ def optimize(
     iterations: int = 600,
     neighbor_samples: int = 24,
     seed: int | None = None,
+    *,
+    moves: str = "classic",
 ) -> SearchResult:
     if not problem.outgoing[problem.hub]:
         return SearchResult(FlightSchedule(), 0, "empty", (0,))
@@ -82,6 +88,7 @@ def optimize(
             iterations=iterations,
             neighbor_samples=neighbor_samples,
             rng=rng,
+            moves=moves,
         )
         for name, schedule in starts
     ]

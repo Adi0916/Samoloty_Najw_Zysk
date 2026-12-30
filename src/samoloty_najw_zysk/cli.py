@@ -8,6 +8,7 @@ from .calculations import monthly_result_grosz
 from .data_loader import DEFAULT_AIRPORTS_CSV, build_problem
 from .exact import solve_exact
 from .models import FlightSchedule, Problem
+from .neighborhoods import MODES
 from .search import optimize
 
 
@@ -122,6 +123,10 @@ def main() -> None:
     parser.add_argument("--iterations", type=int, default=600)
     parser.add_argument("--samples", type=int, default=24)
     parser.add_argument("--seed", type=int)
+    parser.add_argument(
+        "--moves", choices=MODES, default="classic",
+        help="Zestaw ruchów dla LS i SA. Domyślnie cztery ruchy z mastera.",
+    )
     sa = parser.add_argument_group("Symulowane wyżarzanie")
     sa.add_argument("--sa-start", choices=STARTS, default="profit_time")
     sa.add_argument("--sa-steps", type=int, default=SAConfig.steps)
@@ -168,6 +173,7 @@ def main() -> None:
             iterations=args.iterations,
             neighbor_samples=args.samples,
             seed=args.seed,
+            moves=args.moves,
         )
         results.append(
             OptimizationResult(
@@ -180,7 +186,7 @@ def main() -> None:
 
     if args.method in {"sa", "all-sa"}:
         start = initial_schedule(problem, args.sa_start)
-        result = anneal(problem, start, config, args.seed)
+        result = anneal(problem, start, config, args.seed, moves=args.moves)
         results.append(
             OptimizationResult(
                 method="sa",
