@@ -12,7 +12,7 @@ Jeden samolot startuje z bazy (domyślnie `EPWA`), wykonuje loty między lotnisk
 
 [Sprawozdanie Word](output/Sprawozdanie-BO2.docx) · [PDF z 18 wykresami](output/pdf/Sprawozdanie-BO2.pdf) · [Przewodnik po 18 plikach kodu](docs/Kod-krok-po-kroku.html) · [Wyniki CSV](research/moves)
 
-Otwórz przewodnik HTML w przeglądarce lokalnie. Wybierz plik oraz objaśnienie, żeby zobaczyć odpowiadające mu wiersze. W sprawozdaniu strony 4–8 opisują LS, ruchy i SA, strony 9–20 eksperymenty, a od strony 24 znajduje się komentarz do kodu.
+Otwórz przewodnik HTML w przeglądarce lokalnie. Wybierz plik oraz objaśnienie, żeby zobaczyć odpowiadające mu wiersze. W sprawozdaniu strony 4–9 opisują losowy start, LS, ruchy i SA, strony 10–21 eksperymenty, a od strony 25 znajduje się komentarz do kodu.
 
 Opcja `--moves` dla LS i SA zachowuje domyślne `classic`. Warianty `retime` (zmiana godzin), `replace` (podmiana portu) i `window` (lokalne DP) losują wskazany ruch w połowie prób, a w pozostałych stosują klasykę. Wariant `smart` daje każdej z czterech rodzin prawdopodobieństwo 25%. Dla planu z mniej niż dwoma lotami zawsze działa klasyka.
 
