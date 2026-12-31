@@ -8,6 +8,7 @@ import zipfile
 from pathlib import Path
 from statistics import mean
 
+from classic_report import append_classic
 from docx import Document
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -482,7 +483,9 @@ def dist_chart(c, vs):
     txt(
         8,
         28,
-        "Zysk po strojeniu względem " + vs + "  (p.p. optimum)",
+        "Zysk po strojeniu względem "
+        + ("W50" if vs == "base" else vs)
+        + "  (p.p. optimum)",
         33,
         navy,
         bold=True,
@@ -541,7 +544,7 @@ note(
 h("Gdzie szukać wyników")
 
 note(
-    "Implementacja SA  1–3     /     Ruchy  4–8     /     Dane i starty  9–11\nPorównanie parametrów  12–23     /     Operatory i wagi  24–28\nLS i kontrola akceptacji  29–30     /     Walidacja i nastawy  31–37"
+    "Implementacja SA  1–3     /     Ruchy  4–8     /     Dane i starty  9–11\nPorównanie parametrów  12–23     /     Operatory i wagi  24–28\nLS i kontrola akceptacji  29–30     /     Walidacja i nastawy  31–37\nGUI  38     /     Bez window i retime  39–51     /     Weryfikacja  52–59"
 )
 chapter("1.1    Jak przebiega jedna iteracja")
 p(
@@ -775,7 +778,7 @@ p(
     "Ustawienie odniesienia to W50, 1 200 prób, 10 prób na poziom, chłodzenie geometryczne od 10 000 do 100 zł z automatycznym α. Zmieniamy pojedynczy parametr, a dodatkowo badamy pary temperatura–krzywa i temperatura–udział window. Dla każdego startu i rozmiaru oddzielnie wybieramy nastawy i oceniamy je na niezależnych ziarnach."
 )
 note(
-    f"Łącznie {fmt(sum(int(r['n']) for r in planrows) + 540, 0)} biegów i {fmt(sum(int(r['n']) * int(r['steps']) for r in planrows) + 540 * 1200, 0)} propozycji, w tym 540 biegów do przekroju rozmiarów. Wspólne punkty wykresów oraz odtworzenia śladów nie zwiększają liczby obserwacji."
+    f"W rozdziałach 3–8 wykonano {fmt(sum(int(r['n']) for r in planrows) + 540, 0)} biegów i {fmt(sum(int(r['n']) * int(r['steps']) for r in planrows) + 540 * 1200, 0)} propozycji, w tym 540 biegów do przekroju rozmiarów. Liczebność osobnej serii bez window i retime podano w rozdziale 10."
 )
 chapter("3.1    Pięć sposobów zbudowania startu")
 p(
@@ -1539,5 +1542,23 @@ settings(
     3,
     mo,
     "Przy 1 000 lotnisk i 30 dniach zacząłbym od profit_time i samego window. Skok między 5,74% i 21,54% luki przy zmianie startu na random jest większy niż rozstęp dla dowolnego parametru chłodzenia. Przy ograniczonym czasie warto najpierw zadbać o jakość startu.",
+)
+append_classic(
+    doc,
+    chapter,
+    h,
+    p,
+    note,
+    code,
+    chart,
+    matrix,
+    scatter,
+    rows,
+    fmt,
+    size,
+    cases,
+    starts,
+    (blue, green, gold, gray),
+    canvas,
 )
 export()
