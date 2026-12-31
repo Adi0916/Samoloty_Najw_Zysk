@@ -1,0 +1,13 @@
+﻿case,stage,start,factor,value,source_stage,key
+200x1,context,profit_time,context,four.cold,context,four.cold
+200x1,context,profit_time,context,four.linear,context,four.linear
+200x1,context,profit_time,context,ls.ref.base,context,ls.ref.base
+200x1,context,profit_time,context,ls.mix.four,context,ls.mix.four
+200x1,context,profit_time,context,ls.mode.smart,context,ls.mode.smart
+200x1,context,profit_time,context,ls.mode.window,context,ls.mode.window
+200x1,context,random,context,four.cold,context,four.cold
+200x1,context,random,context,four.linear,context,four.linear
+200x1,context,random,context,ls.ref.base,context,ls.ref.base
+200x1,context,random,context,ls.mix.four,context,ls.mix.four
+200x1,context,random,context,ls.mode.smart,context,ls.mode.smart
+200x1,context,random,context,ls.mode.window,context,ls.mode.window

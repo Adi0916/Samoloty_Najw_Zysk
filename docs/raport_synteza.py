@@ -15,7 +15,7 @@ from docx.shared import Inches, Pt, RGBColor
 from PIL import Image, ImageDraw, ImageFont
 
 section = "SA-Synteza"
-folder = Path("results/synthesis/wykresy") / section
+folder = Path("results/networks/wykresy") / section
 folder.mkdir(exist_ok=True, parents=True)
 
 
@@ -404,13 +404,14 @@ modes = ["classic", "retime", "replace", "window", "smart"]
 colors = [blue, gold, "#71519E", green, "#8a4356"]
 day, wk, mo = "200x1", "200x7", "1000x30"
 cases = [day, wk, mo]
-grid = {(r["case"], r["label"]): r for r in read("summary")}
-plain = {(r["case"], r["panel"], r["run"], r["vs"]): r for r in rows("plain", "pairs")}
-planrows = [
-    r
-    for stage in ("fit", "modes", "check")
-    for r in rows("synthesis", stage + "-summary")
-]
+
+
+def survey(name):
+    return [r for c in cases for r in rows("networks/" + c, name)]
+
+
+stages = ("fit", "modes", "context", "check")
+planrows = [r for stage in stages for r in survey(stage + "-summary")]
 group = {(r["case"], r["stage"], r["start"], r["key"]): r for r in planrows}
 index = {
     (r["case"], r["stage"], r["start"], r["factor"], r["value"]): (
@@ -419,17 +420,15 @@ index = {
         r["start"],
         r["key"],
     )
-    for stage in ("fit", "modes", "check")
-    for r in rows("synthesis", stage + "-axes")
+    for stage in stages
+    for r in survey(stage + "-axes")
 }
-checks = {
-    (r["case"], r["start"], r["run"], r["vs"]): r for r in rows("synthesis", "pairs")
-}
-choices = {r["start"]: r for r in rows("synthesis", "choices")}
+checks = {(r["case"], r["start"], r["run"], r["vs"]): r for r in survey("pairs")}
+effects = {(r["case"], r["start"], r["factor"]): r for r in rows("networks", "effects")}
 
 
 def record(s, f, k, c=wk):
-    stage = "check" if f == "check" else "modes" if "." in f else "fit"
+    stage = f if f in ("check", "context") else "modes" if "." in f else "fit"
     return group[index[c, stage, s, f, str(k)]]
 
 
@@ -441,47 +440,22 @@ def gap(c, s, k):
     return val(s, "check", k, c=c)
 
 
-def old(c, k, field="mean_gap"):
-    return float(grid[c, k][field])
+def scale(c, s):
+    if c in cases:
+        return val(s, c=c)
+    return mean(
+        100 * (1 - int(r["best"]) / int(r["dp"]))
+        for r in rows("networks", "scale-" + c)
+        if r["start"] == s
+    )
 
 
 def levels(f):
     return [k for c, z, s, field, k in index if c == wk and s == pt and field == f]
 
 
-def spread(s, f):
-    scores = [val(s, f, k) for k in levels(f)]
-    return max(scores) - min(scores)
-
-
-def line(
-    f,
-    title,
-    caption,
-    log=False,
-    labels=None,
-    xs=None,
-    relative=True,
-    choose=None,
-    height=530,
-):
-    xs = xs or levels(f)
-    series = [
-        (s, [val(s, f, k) - (val(s) if relative else 0) for k in xs], col)
-        for s, col in zip(starts, colors)
-        if not choose or s in choose
-    ]
-    chart(
-        caption,
-        f,
-        [float(k) for k in xs],
-        series,
-        title,
-        "Zmiana luki (p.p.)" if relative else "Luka do DP (%)",
-        labels,
-        log,
-        height=height,
-    )
+def spread(s, f, c=wk):
+    return float(effects[c, s, f]["spread_pp"])
 
 
 def dot(keys, series, caption, name, unit="Luka do DP (%)", left=280):
@@ -492,28 +466,6 @@ def dot(keys, series, caption, name, unit="Luka do DP (%)", left=280):
         name,
         unit,
         left,
-    )
-
-
-def compare_modes(f, title, caption, labels=None, log=False, xs=None):
-    xs = xs or levels(f)
-    chart(
-        caption,
-        "tryby-" + f,
-        [float(k) for k in xs],
-        [
-            (t, [val(rand, m + f, k) for k in xs], co)
-            for t, m, co in [
-                ("W50", "", blue),
-                ("window", "window.", green),
-                ("smart", "smart.", gold),
-            ]
-        ],
-        title,
-        "Luka do DP (%)",
-        labels,
-        log,
-        height=510,
     )
 
 
@@ -587,10 +539,10 @@ note(
     "Przeszukiwanie lokalne (LS) służy jako porównanie pomocnicze. Programowanie dynamiczne (DP) wyznacza optimum tego samego modelu."
 )
 h("Gdzie szukać wyników")
-note(
-    "Implementacja SA  1–3     /     Ruchy  4–8     /     Dane i starty  9–11\nWrażliwość  12–17     /     Operatory i wagi  18–21     /     Porównanie z LS  22–23\nSprawdzenie na nowych ziarnach  24–27     /     Zestawienie nastaw  28–29"
-)
 
+note(
+    "Implementacja SA  1–3     /     Ruchy  4–8     /     Dane i starty  9–11\nPorównanie parametrów  12–23     /     Operatory i wagi  24–28\nLS i kontrola akceptacji  29–30     /     Walidacja i nastawy  31–37"
+)
 chapter("1.1    Jak przebiega jedna iteracja")
 p(
     "SAConfig w annealing.py przechowuje budżet, temperatury, długość poziomu, rodzaj chłodzenia, opcjonalne α i wagi ruchów. Obiekt Random(seed) oddziela losowanie wyszukiwania od losowania planu wejściowego."
@@ -814,17 +766,17 @@ code(
 p(
     "W dense_model.py mnożnik rynku m zależy od chwili odlotu. Popyt mnożymy przez m, cenę przez 0,85 + 0,20m. Przychody oraz koszty obliczamy dla jednej maszyny. Zmiana liczby lotnisk zmienia też dostępne kierunki i ich aktywność."
 )
-h("Jak połączono wcześniejsze serie")
+
+h("Jedna procedura pomiarowa")
 p(
-    "Z sa_grid wzięto pełne grafy i próby z ziarnami 60–89. Wspólne konfiguracje rozpoznano po starcie, pełnych parametrach i wagach. Zgodność potwierdzają zysk początkowy, liczba lotów i DP. Z danych moves oraz plain korzystamy w osobnych porównaniach ze względu na odmienne ziarna lub nastawy."
+    "Zapis 200 × 7 oznacza 200 portów i 7 dni. Dla 200 × 1, 200 × 7 i 1 000 × 30 stosujemy te same ziarna wyszukiwania 60–89 i wspólne starty w obrębie instancji. Przy każdym ustawieniu obliczamy średnią z 30 luk względem DP. Czas solvera mierzymy bez rejestrowania śladu, przygotowania grafu, budowy startu i zewnętrznej kontroli."
 )
 p(
-    "Zestawienia jakości pokazują średnie. W starszych zestawieniach często podawano medianę. Tutaj odczytujemy średnią lub obliczamy ją z pojedynczych prób. Nie uśredniamy wyników różnych rozmiarów sieci."
+    "Ustawienie odniesienia to W50, 1 200 prób, 10 prób na poziom, chłodzenie geometryczne od 10 000 do 100 zł z automatycznym α. Zmieniamy pojedynczy parametr, a dodatkowo badamy pary temperatura–krzywa i temperatura–udział window. Dla każdego startu i rozmiaru oddzielnie wybieramy nastawy i oceniamy je na niezależnych ziarnach."
 )
 note(
-    "Synteza obejmuje 16 800 biegów, w tym 14 580 nowych i 2 220 wykorzystanych z sa_grid. Na punkt przypada 30 ziaren. Odtworzenia do wykresów nie zwiększają liczby prób. Luki w procentach porównujemy przez różnicę w punktach procentowych (p.p.)."
+    f"Łącznie {fmt(sum(int(r['n']) for r in planrows) + 540, 0)} biegów i {fmt(sum(int(r['n']) * int(r['steps']) for r in planrows) + 540 * 1200, 0)} propozycji, w tym 540 biegów do przekroju rozmiarów. Wspólne punkty wykresów oraz odtworzenia śladów nie zwiększają liczby obserwacji."
 )
-
 chapter("3.1    Pięć sposobów zbudowania startu")
 p(
     "profit_time ocenia przyrost zysku na slot zajęty przez oczekiwanie, lot i obsługę. Sprawdza wyloty do 32 slotów naprzód. profit_cost preferuje duży zysk względem kosztu lotu, a farthest najdalszy nieodwiedzony port. Dwie ostatnie konstrukcje unikają powtórzeń portów przed zamknięciem trasy. Zachowujemy najlepszy prefiks z powrotem do EPWA."
@@ -856,15 +808,13 @@ chapter("3.2    Znaczenie rozmiaru sieci i liczby dni")
 for key, t in [("blend.half", "profit_time"), ("start.random", "random")]:
     ns = [100, 200, 500, 1000]
     chart(
-        "Start "
-        + t
-        + ". Wcześniejsza seria sa_grid, te same ustawienia W50 i po 30 ziaren na każdej z 12 instancji.",
+        "Start " + t + ". Ustawienia W50 i po 30 ziaren na każdej z 12 instancji.",
         "siec-" + t,
         ns,
         [
             (
                 str(d) + (" dzień" if d == 1 else " dni"),
-                [old(f"{n}x{d}", key) for n in ns],
+                [scale(f"{n}x{d}", t) for n in ns],
                 co,
             )
             for d, co in zip((1, 7, 30), (blue, green, gold))
@@ -885,233 +835,381 @@ note(
     "Wspólna skala osi pionowych pozwala porównać wysokość krzywych. Linie pomiędzy pomiarami ułatwiają śledzenie trendu. Nie oznaczają pomiarów pośrednich."
 )
 
-chapter("4    Wrażliwość na temperaturę początkową")
-line(
+
+def vec(fn):
+    return [
+        (size(c), fn(c), co) for c, co in zip(cases, [blue, green, gold], strict=True)
+    ]
+
+
+def order_values(fn, digits=2):
+    return " / ".join(fmt(fn(c), digits) for c in cases)
+
+
+def signed(x):
+    return ("+" if x > 0 else "") + fmt(x)
+
+
+def bestof(c, s, f):
+    return effects[c, s, f]["best_setting"]
+
+
+def central(f, s, rel=True, metric="gap"):
+    xs = [v for v in levels(f) if v != "auto"]
+    log = f in ("steps", "per_level", "initial_pln", "final_pln")
+    labels = ["0,50", "0,80", "0,90", "0,95", "", "", "1,00"] if f == "alpha" else None
+    unit = "Zmiana luki (p.p.)" if rel else "Luka do DP (%)"
+    if metric != "gap":
+        unit = {"cpu_ms": "Czas CPU (ms)", "accepted": "Przyjęte straty"}[metric]
+
+    def data(c):
+        return [val(s, f, k, metric, c) - (val(s, c=c) if rel else 0) for k in xs]
+
+    chart(
+        s
+        + ". "
+        + (
+            "Ujemna zmiana oznacza mniejszą lukę niż w ustawieniu odniesienia W50."
+            if rel
+            else "Średnie z 30 ziaren dla każdej instancji."
+        ),
+        s + "-" + f + "-" + metric,
+        [float(k) for k in xs],
+        vec(data),
+        titles[f],
+        unit,
+        labels,
+        log,
+        height=495,
+    )
+
+
+def compact(v):
+    return {
+        "geometric": "geom.",
+        "linear": "lin.",
+        "reciprocal": "odwr.",
+        "auto": "auto",
+    }.get(v, v.replace(".", ","))
+
+
+titles = {
+    "initial_pln": "T₀ (zł)",
+    "final_pln": "Tₖ (zł)",
+    "alpha": "Mnożnik α",
+    "per_level": "Próby na poziom L",
+    "p0": "p₀ dla straty 10 tys. zł (%)",
+    "steps": "Budżet propozycji N",
+    "share": "Udział window (%)",
+}
+
+
+def axis_page(f, head, body, rel=True):
+    chapter(head)
+    for s in [rand, pt]:
+        central(f, s, rel)
+    if f == "steps":
+        p(
+            "Przy zwiększeniu liczby propozycji ze 150 do 4 800 luka maleje dla random o "
+            + order_values(lambda c: val(rand, f, 150, c=c) - val(rand, f, 4800, c=c))
+            + " p.p. Dla profit_time zmiana wynosi odpowiednio "
+            + order_values(lambda c: val(pt, f, 150, c=c) - val(pt, f, 4800, c=c))
+            + " p.p."
+        )
+    else:
+
+        def minima(s):
+            return " / ".join(compact(bestof(c, s, f)) for c in cases)
+
+        p(
+            "Najmniejsza średnia luka dla random wystąpiła przy nastawach "
+            + minima(rand)
+            + ", a dla profit_time przy "
+            + minima(pt)
+            + ". Kolejność sieci to 200 × 1, 200 × 7 i 1 000 × 30."
+        )
+    p(body)
+    note(
+        "Zakresy pionowe dobrano do każdego startu. Linie łączą tylko przebadane wartości. Minimum pojedynczej osi wymaga potwierdzenia na niezależnych ziarnach."
+    )
+
+
+axis_page(
     "initial_pln",
-    "T₀ (zł)",
-    "Zmiana względem W50 przy T₀ = 10 tys. zł dla tego samego startu. Wartość poniżej zera oznacza poprawę.",
-    True,
+    "4    Temperatura początkowa a rodzaj startu",
+    "Na 200 × 7 podnoszenie temperatury z 10 do 200 tys. zł zmniejsza lukę random o około 1,32 p.p., ale zwiększa ją przy profit_time o 1,62 p.p. Dla 1 000 × 30 przy profit_time rozstęp wynosi 4,47 p.p., wobec 0,81 p.p. przy random.",
 )
-line(
+axis_page(
     "p0",
-    "p₀ dla straty 10 000 zł (%)",
-    "Nastawy przeliczone na T₀. Punkt p₀ = 99% odpowiada około 995 tys. zł. Oś pionowa porównuje z tym samym wariantem bazowym.",
+    "4.1    Początkowa szansa przyjęcia straty",
+    "Punkt 99% odpowiada T₀ bliskiej milionowi zł. Wykresy korzystają z innej siatki temperatur niż na poprzedniej stronie. Ustawienie 99% dotyczy straty 10 tys. zł przy pierwszej temperaturze. Większe straty nadal mają niższą szansę przyjęcia.",
 )
-p(
-    "Dla profit_time podniesienie T₀ ze 100 do miliona zł zwiększa lukę z 4,33% do 8,30%. Dla empty zmniejsza ją z 20,18% do 11,39%. Ta sama zmiana działa więc w przeciwnych kierunkach."
-)
-p(
-    "Dla random najlepszą średnią w siatce T₀ daje 200 tys. zł i luka 9,99%. Przy milionie jest to już 11,50%. Najlepszy punkt skali p₀ nie musi dawać tego samego wyniku, gdyż obie siatki obejmują różne temperatury."
-)
-note(
-    "W całej analizie jednej osi pozostałe ustawienia to W50, N = 1 200, L = 10, T₀ = 10 000 zł, Tₖ = 100 zł i automatyczne chłodzenie geometryczne, poza wyraźnie zaznaczonymi zmianami."
-)
-
-chapter("4.1    Temperatura końcowa i współczynnik α")
-line(
+axis_page(
     "final_pln",
-    "Tₖ (zł)",
-    "Różnica wobec końcowych 100 zł. Gdy Tₖ = 10 tys. zł, nie zachodzi chłodzenie.",
-    True,
+    "4.2    Temperatura końcowa",
+    "Przy Tₖ = 10 tys. zł cały bieg ma stałą temperaturę. Rozstęp między najlepszą a najgorszą średnią przy zmianie Tₖ dla random wynosi "
+    + order_values(lambda c: spread(rand, "final_pln", c))
+    + " p.p. Dla profit_time jest to "
+    + order_values(lambda c: spread(pt, "final_pln", c))
+    + " p.p.",
 )
-alpha = levels("alpha")[1:]
-labs = ["0,50", "0,80", "0,90", "0,95", "", "", "1,00"]
-line(
+axis_page(
     "alpha",
-    "Ręczny mnożnik α",
-    "Różnica względem automatycznego α ≈ 0,962. Widoczne punkty między 0,95 a 1 odpowiadają 0,98 i 0,99.",
-    xs=alpha,
-    labels=labs,
+    "4.3    Mnożnik chłodzenia geometrycznego",
+    "Porównanie uwzględnia także tryb auto, czyli poziom zero na obu wykresach. Dwa punkty pomiędzy 0,95 a 1 oznaczają 0,98 i 0,99. Wartość 1 utrzymuje stałą temperaturę. Przy α = 0,50 dolna granica 100 zł obowiązuje już od ósmego poziomu.",
 )
-p(
-    "Dla random luka przy zmianie Tₖ mieści się między 10,92% i 11,41%. Dla profit_time rozstęp wynosi jedynie 0,09 p.p. Dla empty pozostawienie wysokiej temperatury zmniejsza ryzyko utknięcia przy zerowym zysku."
-)
-p(
-    "Przy α = 1 luka dla empty wynosi 12,72%, a dla α = 0,50 wynosi 17,40%. Dla profit_cost kierunek jest przeciwny. Widać, że zalecenie wolnego chłodzenia zależy od rodzaju planu początkowego."
-)
-
-chapter("4.2    Długość poziomu i kształt chłodzenia")
-line(
+axis_page(
     "per_level",
-    "Liczba prób na poziom L",
-    "Łącznie 1 200 prób. Dla L = 1 200 algorytm pozostaje w temperaturze początkowej do końca.",
-    True,
-    height=470,
+    "4.4    Liczba prób na poziom temperatury",
+    "Dla L = 1 200 przez cały bieg obowiązuje T₀. Dla L = 1 temperatura zmienia się po każdej propozycji. W 200 × 7 przy starcie random rozstęp wynosi 0,21 p.p. W porównaniu ze zmianą budżetu oznacza to niewielki potencjał poprawy.",
 )
 
 
-def matrix_starts(labels, values, title, caption, name, unit="%", k=2, dx=265):
-    matrix(labels, starts, values, title, caption, unit, k, dx, name)
+def six_matrix(factors, names, title, caption, name, unit="%", calc=None, dx=265, k=2):
+    pairs = [(s, c) for s in (rand, pt) for c in cases]
+    matrix(
+        names,
+        ["R · 1", "R · 7", "R · 30", "PT · 1", "PT · 7", "PT · 30"],
+        [[calc(c, s, x) for s, c in pairs] for x in factors],
+        title,
+        caption,
+        unit,
+        k=k,
+        dx=dx,
+        name=name,
+    )
 
 
-matrix_starts(
-    [
-        "Geom. 10 tys.",
-        "Lin. 10 tys.",
-        "Odw. 10 tys.",
-        "Geom. 200 tys.",
-        "Lin. 200 tys.",
-        "Odw. 200 tys.",
-    ],
-    [[val(s, f, k) for s in starts] for f in ("cooling", "hot") for k in levels(f)],
-    "Luka do DP przy dwóch temperaturach początkowych",
-    "Kolejno chłodzenie geometryczne, liniowe i odwrotne. Ciemniejsze pole to większa luka. Wartości porównujemy w obrębie kolumny.",
-    "chlodzenie",
+def keynote():
+    note(
+        "R oznacza random, PT oznacza profit_time. Kolumny 1, 7 i 30 odpowiadają 200 × 1, 200 × 7 oraz 1 000 × 30. Ciemniejsze pole to większa wartość na danym rysunku."
+    )
+
+
+chapter("4.5    Interakcja temperatury i krzywej chłodzenia")
+keynote()
+for f, t in [("cooling", "10 000"), ("hot", "200 000")]:
+    six_matrix(
+        levels(f),
+        ["Geometryczna", "Liniowa", "Odwrotna"],
+        "T₀ = " + t + " zł    /    luka do DP",
+        "Średnia luka przy identycznym Tₖ = 100 zł i L = 10. Czas pozostawania w wysokich temperaturach zależy od kształtu krzywej.",
+        "chlodzenie-" + f,
+        calc=lambda c, s, k, f=f: val(s, f, k, c=c),
+    )
+p(
+    "Na 200 × 7 zmiana sposobu chłodzenia przy T₀ = 10 tys. zł ma niewielki wpływ na profit_time. Przy T₀ = 200 tys. zł rozstęp wynosi już 4,60 p.p. W tym drugim przypadku krótkie przebywanie w wysokiej temperaturze pomaga zachować jakość dobrego startu."
 )
 p(
-    "Dla random zmiana L daje rozstęp 0,21 p.p. Przy wysokim T₀ ważniejszy jest sposób chłodzenia. Przy 200 tys. zł średnia luka jest równa 9,99% dla krzywej geometrycznej, 11,23% dla liniowej i 10,08% dla odwrotnej."
+    "Dla random przy T₀ = 200 tys. zł najniższe luki pośród trzech krzywych to "
+    + order_values(lambda c: float(effects[c, rand, "hot"]["min_gap"]))
+    + "%. Dla profit_time są to "
+    + order_values(lambda c: float(effects[c, pt, "hot"]["min_gap"]))
+    + "%."
 )
 note(
-    "Wartości Tₖ = T₀, α = 1 i L = N opisują ten sam przebieg stałej temperatury. Zbieżność ich wyników jest kontrolą spójności implementacji."
+    "Rozstęp mierzy odległość między skrajnymi średnimi w konkretnej siatce. Nie jest testem istotności statystycznej."
 )
 
-chapter("4.3    Liczba prób i czas wyszukiwania")
-line(
+axis_page(
     "steps",
-    "Budżet propozycji N",
-    "Każdy budżet ma osobny, pełny cykl chłodzenia. Na tej stronie pokazujemy poziom luki, bez odejmowania wartości bazowej.",
-    True,
-    relative=False,
-    height=485,
+    "4.6    Budżet propozycji",
+    "Dla każdego budżetu chłodzenie obliczane jest od początku. Zwiększenie liczby prób poprawia pokrycie długich planów, lecz zwiększa czas obliczeń. Osobno pokazujemy przebieg jednego wyszukiwania z niezmiennym N.",
+    False,
 )
-n = levels("steps")
-chart(
-    "Start random. Średni czas CPU solvera w milisekundach. Wartości służą ocenie skali kosztu i zależą od obciążenia komputera.",
-    "koszt",
-    [int(k) for k in n],
-    [
-        (t, [val(rand, m + "steps", k, "cpu_ms") for k in n], co)
-        for t, m, co in [
-            ("W50", "", blue),
-            ("window", "window.", green),
-            ("smart", "smart.", gold),
-        ]
-    ],
-    "Budżet propozycji N",
-    "Czas CPU (ms)",
-    log=True,
-    floor=0,
-    height=480,
-)
+chapter("4.7    Czas procesora i jakość planu")
+for s in (rand, pt):
+    central("steps", s, False, "cpu_ms")
 p(
-    "Dla random przy 150 próbach W50 pozostawia 22,75% luki. Po 1 200 próbach jest to 11,32%, a po 4 800 już 6,38%. Dla profit_time te same budżety dają 7,65%, 4,53% i 2,94%. Większy budżet zmniejsza różnicę między startami."
+    "Przy 1 200 próbach koszt CPU dla random w kolejnych sieciach wynosi "
+    + order_values(lambda c: val(rand, metric="cpu_ms", c=c), 0)
+    + " ms. Dla profit_time jest to "
+    + order_values(lambda c: val(pt, metric="cpu_ms", c=c), 0)
+    + " ms. Czas rzeczywisty zawiera także oczekiwanie na przydział procesora."
 )
 note(
-    "Poza pomiarem pozostają przygotowanie grafu, konstrukcja startu i zewnętrzna weryfikacja. Starsze punkty sa_grid obejmują rejestrowanie śladu. Pomiary w nowej serii uruchamiano równolegle. Porównanie czasu na wspólnych warunkach podano też w końcowej próbie."
+    "Pomiar zaczyna się przed wywołaniem solvera, a kończy po jego powrocie. Przetwarzanie było równoległe. Czas jest orientacyjny. Jakość porównujemy przy tej samej liczbie propozycji, bez założenia równego czasu."
 )
 
-
-chapter("4.4    Random, smart i tryb window")
+chapter("4.8    Ile strat dopuszcza wyżarzanie?")
+for s in (rand, pt):
+    central("initial_pln", s, False, "accepted")
 p(
-    "Na tych samych losowych planach 200 × 7 zmieniamy każdy parametr także dla wbudowanych trybów smart i window. Krzywe pokazują średnią z 30 startów. Im niżej jest punkt, tym większa część optymalnego zysku została osiągnięta."
-)
-compare_modes(
-    "initial_pln",
-    "T₀ (zł)",
-    "Losowy start. W50 i tryb window mają po 50% szans na przebudowę okna, ale inaczej dzielą pozostałe próby.",
-    log=True,
-)
-compare_modes(
-    "alpha",
-    "Ręczny mnożnik α",
-    "Losowy start. Dla α = 0,50 smart kończy z luką 12,97%, dla 0,95 z 14,11%. Wahania samego trybu window są mniejsze.",
-    xs=alpha,
-    labels=labs,
-)
-p(
-    "Przy random wbudowany smart uzyskuje najlepszy spośród tych punktów T₀ przy 50 tys. zł, a tryb window przy 200 tys. zł. Przy profit_time smart z wysoką temperaturą traci znacznie więcej. Podniesienie T₀ z 500 do miliona zł zwiększa lukę z 5,21% do 13,40%."
+    "Dla random podniesienie T₀ z 10 do 200 tys. zł zmienia średnią liczbę przyjętych pogorszeń z "
+    + order_values(lambda c: val(rand, metric="accepted", c=c))
+    + " do "
+    + order_values(lambda c: val(rand, "initial_pln", 200000, "accepted", c))
+    + ". Kolejność sieci odpowiada legendzie."
 )
 note(
-    "Dla smart tylko jedna na cztery próby średnio dotyczy window. Różnice jakości między trybami obejmują cały rozkład ruchów i sposób losowania."
+    "Licznik obejmuje wyłącznie zaakceptowane propozycje o ściśle niższym zysku. Zwiększenie liczby zaakceptowanych strat nie gwarantuje lepszego rekordu. Po każdej zmianie trasy mogą powstawać inne propozycje."
 )
 
-chapter("4.5    Które parametry są najbardziej odczuwalne?")
 factors = [
     "initial_pln",
+    "p0",
     "final_pln",
     "alpha",
     "per_level",
     "cooling",
+    "hot",
     "steps",
     "share",
 ]
-labs2 = ["T₀", "Tₖ", "α", "Poziom L", "Krzywa", "Próby N", "Udział window"]
-matrix_starts(
-    labs2,
-    [[spread(s, f) for s in starts] for f in factors],
-    "Rozstęp średnich luk przy W50 (p.p.)",
-    "Różnica między najgorszym a najlepszym punktem osobno dla każdego parametru. Przy zmianie udziału window zmieniają się wagi wszystkich ruchów.",
-    "czulosc",
+labs = [
+    "T₀",
+    "p₀",
+    "Tₖ",
+    "Mnożnik α",
+    "Poziom L",
+    "Krzywa",
+    "Krzywa 200 tys.",
+    "Próby N",
+    "Udział window",
+]
+chapter("4.9    Porównanie wrażliwości w trzech sieciach")
+keynote()
+six_matrix(
+    factors,
+    labs,
+    "Rozstęp średnich luk w punktach procentowych",
+    "Zmiana jednego parametru przy W50. Dla udziału window zmieniamy częstość ruchu od 0 do 100%. Wiersz krzywa 200 tys. dotyczy podwyższonej temperatury początkowej.",
+    "wrazliwosc",
     "",
+    lambda c, s, k: spread(s, k, c),
 )
-matrix(
-    labs2[:-1],
-    ["PT · smart", "PT · window", "R · smart", "R · window"],
-    [
-        [spread(s, m + "." + f) for s in [pt, rand] for m in ["smart", "window"]]
-        for f in factors[:-1]
-    ],
-    "Rozstęp średnich luk w trybach wbudowanych (p.p.)",
-    "PT oznacza profit_time, R oznacza random. Duża liczba wskazuje, że wybór nastawy mocno zmieniał średni wynik.",
-    unit="",
-    name="czulosc-trybow",
-)
+for s in (rand, pt):
+
+    def rank(c, s=s):
+        i = max([0, 2, 3, 4, 5], key=lambda i: spread(s, factors[i], c))
+        return f"{labs[i]} ({fmt(spread(s, factors[i], c))} p.p.)"
+
+    p(
+        "Dla "
+        + s
+        + " wśród ustawień chłodzenia największe rozstępy dają kolejno "
+        + " / ".join(rank(c) for c in cases)
+        + "."
+    )
 p(
-    "Dla random w W50 największe rozstępy dają udział window i budżet. Wśród samych parametrów cieplnych najsilniejszy jest T₀. Dla profit_cost większy wpływ miało Tₖ. W smart przy profit_time rozstęp dla T₀ przewyższa nawet rozstęp dla liczby prób."
+    "W sieci 1 000 × 30 zmiana budżetu daje przy random rozstęp aż 19,50 p.p. Temperatura początkowa ma dużo większe znaczenie dla profit_time, ale nawet tutaj ustępuje wpływowi udziału window."
 )
 note(
-    "To analiza w granicach przetestowanych zakresów. Rozstęp może być duży przez jeden skrajny punkt. Nie jest miarą istotności statystycznej ani pochodną funkcji celu."
+    "Ranking chłodzenia obejmuje T₀, Tₖ, α, L i krzywą przy bazowym T₀. Pomijamy p₀ jako przeliczenie T₀, a także przekrój interakcji. Wyniki zależą od zakresu siatki."
 )
 
-chapter("5    Siedem ruchów pojedynczo")
-matrix_starts(
+chapter("4.10    Tryby smart i window")
+keynote()
+for mode in ("smart", "window"):
+    six_matrix(
+        [factors[i] for i in [0, 2, 3, 4, 5, 7]],
+        [labs[i] for i in [0, 2, 3, 4, 5, 7]],
+        "Tryb " + mode + "    /    rozstęp luk (p.p.)",
+        "Porównanie tych samych nastaw z zachowaniem rozkładu ruchów w trybie "
+        + mode
+        + ".",
+        "czulosc-" + mode,
+        "",
+        lambda c, s, k, m=mode: spread(s, m + "." + k, c),
+    )
+p(
+    "Dla 200 × 7 w trybie smart wpływ T₀ zależy od startu. Przy profit_time rozstęp wynosi 8,19 p.p., przy random 2,14 p.p. Tryb window daje odpowiednio 4,81 i 1,27 p.p. Wbudowany tryb nadal wykonuje ruchy klasyczne, więc temperatura może zmienić wynik."
+)
+
+chapter("4.11    Czy smart i window reagują podobnie?")
+for m in ("smart", "window"):
+    f = m + ".initial_pln"
+    x = levels(f)
+    chart(
+        "Random, tryb "
+        + m
+        + ". Odchylenie od temperatury 10 tys. zł w obrębie tego samego trybu.",
+        "profil-" + m,
+        [int(v) for v in x],
+        vec(
+            lambda c, f=f, m=m, x=x: [
+                val(rand, f, v, c=c) - val(rand, "mode", m, c=c) for v in x
+            ]
+        ),
+        "T₀ (zł)",
+        "Zmiana luki (p.p.)",
+        log=True,
+        height=505,
+    )
+p(
+    "W trybie smart minima na siatce T₀ dla random przypadają na "
+    + order_values(lambda c: float(bestof(c, rand, "smart.initial_pln")), 0)
+    + " zł. W trybie window przypadają na "
+    + order_values(lambda c: float(bestof(c, rand, "window.initial_pln")), 0)
+    + " zł."
+)
+note(
+    "Kolejność sieci odpowiada legendzie. W dalszej części porównujemy bezwzględne luki trybów oraz pojedynczy ruch window, przy którym lokalna optymalizacja wyklucza pogorszenia."
+)
+
+
+chapter("5    Który ruch działa samodzielnie?")
+keynote()
+six_matrix(
     ops,
-    [[val(s, "single", op) for s in starts] for op in ops],
-    "Jeden aktywny operator, 1 200 prób",
-    "Średnia luka do DP. Ciemniejsze pole oznacza większą lukę. Dla empty sześć operatorów nigdy nie zbuduje pierwszego lotu.",
+    ops,
+    "Jeden operator    /    luka do DP",
+    "Jedyną dodatnią wagę otrzymuje ruch z danego wiersza. Nie ma ponownego losowania po błędzie.",
     "pojedyncze",
+    calc=lambda c, s, k: val(s, "single", k, c=c),
 )
-dot(
+six_matrix(
     ops,
-    [
-        ("profit_time", lambda k: val(pt, "single", k, "cpu_ms"), blue),
-        ("random", lambda k: val(rand, "single", k, "cpu_ms"), gold),
-    ],
-    "Średni czas CPU dla pojedynczego ruchu jako jedynego generatora przez cały bieg, w serii sa_grid. Liczba prób jest identyczna.",
-    "koszt-ruchow",
-    "Czas CPU (ms)",
+    ops,
+    "Jeden operator    /    średni czas CPU (ms)",
+    "Łączny koszt 1 200 prób. Przy tym samym budżecie lokalne DP może wymagać więcej czasu niż przesunięcie godziny odlotu.",
+    "czas-pojedyncze",
+    "",
+    lambda c, s, k: val(s, "single", k, "cpu_ms", c),
+    k=0,
 )
 p(
-    "Na random sam shift ma lukę 58,03%, sam replace 24,56%, a sam window 7,26%. Na profit_time sam shift pozostawia 23,54%, dokładnie tyle co plan początkowy. Miejsce na poprawę zależy więc od części rozwiązania, którą wolno zmieniać."
-)
-note(
-    "Wyższy koszt window wynika z lokalnego DP dla każdego wylosowanego fragmentu. Przy tym samym czasie zegarowym liczba wykonanych propozycji może być różna."
+    "Dla random po zastąpieniu samego replace przez sam window luka zmniejsza się o "
+    + order_values(
+        lambda c: (
+            val(rand, "single", "replace", c=c) - val(rand, "single", "window", c=c)
+        )
+    )
+    + " p.p. Zmiana dotyczy swobody przebudowy trasy i możliwości zmiany liczby lotów."
 )
 
-chapter("5.1    Mieszanki i wagi ruchów")
-matrix_starts(
+chapter("5.1    Wbudowane tryby i jawne wagi")
+keynote()
+six_matrix(
     modes,
-    [[val(s, "mode", m) for s in starts] for m in modes],
-    "Wbudowane tryby wyszukiwania",
-    "Luka przy T₀ = 10 tys. zł. W trzech środkowych wierszach połowa losowań przypada na klasykę. W ostatnim wierszu jest to jedna czwarta.",
-    "wbudowane",
+    modes,
+    "Tryby    /    luka do DP",
+    "Wbudowane tryby retime, replace i window przeznaczają połowę losowań na klasykę. Smart przydziela jej jedną czwartą.",
+    "tryby",
+    calc=lambda c, s, k: val(s, "mode", k, c=c),
 )
-line(
-    "share",
-    "Udział window wśród prób (%)",
-    "Jawne wagi, pozostałe sześć ruchów ma równe udziały. Pusty plan analizujemy osobno na kolejnej stronie.",
-    relative=False,
-    choose=starts[:4],
-    height=555,
+six_matrix(
+    ["four", "equal", "half", "full"],
+    ["Cztery", "Siedem", "W50", "Sam window"],
+    "Wektory wag    /    luka do DP",
+    "Dwa pierwsze wiersze mają równe wagi w obrębie wybranego zbioru. Ostatni wiersz nie zawiera ruchów klasycznych.",
+    "mieszanki",
+    calc=lambda c, s, k: val(s, "mix", k, c=c),
 )
 p(
-    "Dla random sześć ruchów bez window daje średnią lukę 33,76%. Równe wagi siedmiu ruchów dają 16,88%, W50 daje 11,32%, W90 daje 8,33%, a sam window 7,26%. Dla profit_time wzrost z 75% do 90% nie przynosi poprawy."
+    "Na 200 × 7 przy random tryb window daje 10,92%, a sam window 7,26%. Różnica wynika z doboru ruchów. W50 i tryb window dają tę samą szansę przebudowy całego okna, ale tylko W50 dołącza również retime i replace."
 )
 note(
-    "Bez window nadal dopuszczamy retime i replace. Klasyczne cztery ruchy z wektorem 1 1 1 1 0 0 0 dają osobno 43,57% dla random. Wbudowany classic stosuje inny sposób losowania i osiąga 43,31%."
+    "Równe wagi czterech operatorów i tryb classic mają taki sam rozkład prawdopodobieństwa. Implementacje losują inaczej, więc dla tych samych ziaren mogą dać różne wyniki."
 )
 
-chapter("5.2    Dlaczego pusty plan potrzebuje temperatury?")
+axis_page(
+    "share",
+    "5.2    Udział ruchu window",
+    "Pozostałą część prób dzielimy po równo na sześć ruchów. W punkcie 0% są nadal dostępne retime i replace. Przy 100% każdą propozycję rozwiązuje lokalne DP. Mechanizm przyjmowania strat jest wtedy nieaktywny.",
+    False,
+)
+chapter("5.3    Start empty na 200 × 7")
 p(
     "Przy W90 tylko 1/60 losowań przypada na loop. Pierwsza pętla startuje o najwcześniejszej godzinie i może być stratna. Dopóki plan jest pusty, operator window nie ma żadnego fragmentu do przebudowy."
 )
@@ -1170,7 +1268,7 @@ dot(
     "w90-temperatury",
 )
 
-chapter("5.3    Przebieg poprawy na tych samych planach")
+chapter("5.4    Przebieg poprawy na 200 × 7")
 for s in (rand, pt):
     records = rows("synthesis", "progress-" + s)
 
@@ -1211,245 +1309,235 @@ note(
     "Osie pionowe mają różne zakresy. Ten wykres śledzi jedną trajektorię na ziarno. W badaniu budżetu przy zmianie N od początku przelicza się harmonogram temperatury."
 )
 
-chapter("6    Wcześniejsze wyniki i odniesienie do LS")
+
+chapter("6    Odniesienie do LS przy tych samych ruchach")
+keynote()
 p(
-    "W poprzedniej serii moves testowano pięć wbudowanych trybów przy T₀ = 500 zł, Tₖ = 100 zł, 1 200 próbach i ziarnach 30–59. Pokazujemy je oddzielnie. LS10 wykonuje 120 decyzji, wybierając najlepszą ścisłą poprawę z dziesięciu sąsiadów na decyzję."
+    "LS10 tworzy grupę dziesięciu propozycji z jednego planu i wybiera najlepszą ścisłą poprawę. Łącznie podejmuje 120 decyzji. SA rozpatruje 1 200 propozycji pojedynczo, przyjmuje również remisy i może przyjmować straty."
 )
-archive = {s: rows("moves", name) for s, name in [(pt, "raw"), (rand, "random")]}
+pairs_ls = [
+    ("mix", "four", "ls.mix.four"),
+    ("ref", "base", "ls.ref.base"),
+    ("mode", "window", "ls.mode.window"),
+    ("mode", "smart", "ls.mode.smart"),
+]
 
 
-def hist(c, s, method, m):
-    return mean(
-        float(r["gap_pct"])
-        for r in archive[s]
-        if r["case"] == c and r["method"] == method and r["mode"] == m
+def ls_gain(c, s, triple):
+    f, k, other = triple
+    return val(s, "context", other, c=c) - val(s, f, k, c=c)
+
+
+six_matrix(
+    pairs_ls,
+    ["Cztery", "W50", "Tryb window", "Smart"],
+    "SA − LS10 (p.p. optimum)",
+    "Wartość dodatnia oznacza przewagę SA przy tych samych wagach lub trybie. Temperatura początkowa 10 tys. zł, końcowa 100 zł.",
+    "ls",
+    "",
+    ls_gain,
+)
+for s in (rand, pt):
+    p(
+        "Dla "
+        + s
+        + " w W50 różnice wynoszą "
+        + " / ".join(signed(ls_gain(c, s, pairs_ls[1])) for c in cases)
+        + " p.p. W trybie smart jest to "
+        + " / ".join(signed(ls_gain(c, s, pairs_ls[3])) for c in cases)
+        + " p.p."
     )
-
-
-for c in [wk, mo]:
-    matrix(
-        modes,
-        ["PT · SA", "PT · LS10", "R · SA", "R · LS10"],
-        [
-            [hist(c, s, method, k) for s in [pt, rand] for method in ["SA500", "LS"]]
-            for k in modes
-        ],
-        "Wcześniejsza seria    /    " + size(c),
-        "Średnia luka do DP. PT to profit_time, R to random. Każda para SA i LS10 korzysta ze wspólnego startu.",
-        "%",
-        name="historia-" + c,
-    )
+h("Dlaczego potrzebna jest osobna kontrola?")
 p(
-    "Na random przy 1 000 × 30 tryb window osiągnął 25,02% wobec 26,83% LS10. Dla profit_time wartości to 6,73% i 6,05%, więc kierunek różnicy się zmienia. W obu porównaniach zmiana startu daje większą różnicę niż wybór SA lub LS10."
+    "Nawet przy odrzuceniu strat SA może zmieniać stan przy równym zysku. Równie ważna jest możliwość podjęcia większej liczby decyzji. Aby wyodrębnić efekt temperatury, zachowujemy kod SA i obniżamy T do 0,00001 zł. Zapisane liczniki potwierdzają, że kontrola cold nie przyjęła żadnej straty."
 )
 
-chapter("6.1    Co pozostaje bez lokalnego DP?")
-p(
-    "Poprzednia seria plain badała wyłącznie losowe starty. Poniżej izolujemy cztery ruchy klasyczne. W wariancie cold zachowujemy przechodzenie między równymi planami i ustawiamy temperaturę na 0,00001 zł. Każda strata choćby o grosz jest wtedy odrzucana."
-)
-plainidx = {
-    (r["case"], r["panel"], r["factor"], r["value"]): r["run"]
-    for r in rows("plain", "axes")
-}
-
-
-def prev(c, f, k, other="LS10", stage="validation"):
-    return float(plain[c, stage, plainidx[c, stage, f, k], other]["adv_pp"])
-
-
-chart(
-    "Wcześniejsza walidacja dla 30 losowych planów i dwóch ziaren na plan. Użyto T₀ = 10 tys. zł i Tₖ = 100 zł. Dodatnia różnica oznacza przewagę SA.",
+chapter("6.1    Akceptacja strat bez lokalnego DP")
+keynote()
+classic = [
+    ("context", "four.cold"),
+    ("mix", "four"),
+    ("context", "four.linear"),
+    ("context", "ls.mix.four"),
+]
+six_matrix(
+    classic,
+    ["cold", "SA geom.", "SA liniowe", "LS10"],
+    "Tylko shift, loop, detour i remove    /    luka do DP",
+    "Geom. od 10 tys. zł, liniowe od 200 tys. zł. Oba harmonogramy kończą na 100 zł. Dla każdej metody stosujemy wagi 1 1 1 1 0 0 0.",
     "klasyka",
-    ns,
-    [
-        (
-            str(d) + (" dzień" if d == 1 else " dni"),
-            [prev(f"{k}x{d}", "control", "SA") for k in ns],
-            co,
-        )
-        for d, co in zip((1, 7, 30), (blue, green, gold))
-    ],
-    "Liczba lotnisk",
-    "SA − LS10 (p.p.)",
-    height=475,
+    calc=lambda c, s, k: val(s, *k, c=c),
 )
-dot(
-    cases,
-    [
-        (
-            "Wobec LS10",
-            lambda c: prev(c, "selected", "linear", "LS10", "holdout"),
-            blue,
-        ),
-        (
-            "Wobec cold",
-            lambda c: prev(c, "selected", "linear", "cold", "holdout"),
-            green,
-        ),
-    ],
-    "Osobne sprawdzenie wariantu liniowego od 200 tys. do 100 zł. Tym razem przypada jedno ziarno na każdy z 30 nowych planów.",
-    "klasyka-strojenie",
-    "Przewaga (p.p.)",
+
+
+def benefit(c, s, key):
+    if key == "W50":
+        return val(s, "control", "cold", c=c) - val(s, c=c)
+    return val(s, "context", "four.cold", c=c) - val(s, *classic[key], c=c)
+
+
+six_matrix(
+    [1, 2, "W50"],
+    ["Cztery geom.", "Cztery lin.", "W50"],
+    "Przewaga nad cold (p.p. optimum)",
+    "Każdy wiersz zestawia SA z kontrolą o identycznych wagach. Przy W50 stosujemy bazowy harmonogram geometryczny.",
+    "cold",
+    "",
+    benefit,
 )
 p(
-    "Dla jednej doby bazowe SA wygrywa średnio o 2,39–3,66 p.p. Dla 200 × 1 po strojeniu wygrywa z LS10 na 29 z 30 nowych profili, średnio o 12,86 p.p. Względem cold jest to 9,69 p.p. Przy tygodniu i miesiącu ten sam wariant przegrywa z LS10 o 4,06 i 3,79 p.p."
+    "W wariancie liniowym dla random przewaga nad kontrolą wynosi "
+    + " / ".join(signed(benefit(c, rand, 2)) for c in cases)
+    + " p.p. Przy profit_time wynosi "
+    + " / ".join(signed(benefit(c, pt, 2)) for c in cases)
+    + " p.p."
 )
 note(
-    "Różnice dotyczą tej samej klasycznej rodziny ruchów. Nie wolno ich dodawać do przewag uzyskanych po dołączeniu lokalnego DP."
+    "Różnica obejmuje cały skutek dopuszczenia strat, w tym wpływ na dalsze losowania i osiągane stany. Dwa porównywane biegi nie muszą zobaczyć identycznych sąsiadów po zmianie decyzji."
 )
 
-
-chapter("7    Strojenie i sprawdzenie na nowych ziarnach")
+chapter("7    Strojenie i niezależna weryfikacja")
 p(
-    "Dla każdego startu osobno wybieramy najmniejszą średnią lukę na 200 × 7. Budżet to zawsze 1 200 propozycji. W pierwszym wyborze zmieniamy tylko parametry chłodzenia W50. W drugim dopuszczamy też zmianę operatora lub wag. Ustawienie cold jest kontrolą, więc wyłączamy je z rankingu."
-)
-p(
-    "Pierwszy wybór obejmuje 37 konfiguracji, drugi 62 dla startów niepustych i 68 dla empty. Dodatkowe przekroje smart i window służą osobnej analizie wrażliwości. Nie dobieramy po fakcie zwycięzcy spośród wyników na nowych ziarnach."
-)
-dist_chart(wk, "base")
-p(
-    "Na nowych ziarnach pełne strojenie poprawia średnią dla wszystkich pięciu startów. Dla random wybrana konfiguracja wygrywa 24 razy na 30 i daje średnio o 78 003 zł większy zysk na plan. Dla profit_time wygrywa 23 razy, zyskując średnio 25 242 zł."
-)
-h("Skąd pochodzą przedziały")
-p(
-    "Ziarnom wyszukiwania 910000–910029 przypisano nowe losowe starty 1110000–1110029. Te same pary są stosowane dla porównywanych metod. Losujemy 5 000 razy po 30 par z powtórzeniami i bierzemy percentyle 2,5 i 97,5 średnich różnic."
-)
-note(
-    "Przedziały są orientacyjne i nie mają korekty za wielokrotne porównania. Nowe ziarna sprawdzają powtarzalność na danym modelu. Nie są nowym pomiarem rzeczywistego rynku."
-)
-
-chapter("7.1    Temperatura czy lepszy operator?")
-
-
-def holdout(s, method):
-    return gap(wk, s, method)
-
-
-dot(
-    starts,
-    [
-        ("W50", lambda s: holdout(s, "base"), gray),
-        ("Chłodzenie", lambda s: holdout(s, "thermal"), blue),
-        ("Pełny wybór", lambda s: holdout(s, "tuned"), green),
-    ],
-    "Średnie luki dla nowych ziaren w 200 × 7. Chłodzenie oznacza regulację przy zachowaniu W50. Pełny wybór pozwala zmieniać również ruchy.",
-    "wybor",
+    "Dla każdego z pięciu startów osobno w każdej sieci wybieramy najmniejszą średnią lukę przy 1 200 propozycjach. Pierwszy wybór ogranicza się do 37 konfiguracji W50. Drugi obejmuje również ruchy i wagi, razem 62 konfiguracje dla niepustych startów i 68 dla empty. Kontrole i dodatkowe przekroje wbudowanych trybów są poza wyborem."
 )
 p(
-    "Przy random wybór T₀ = 200 tys. zł na serii do strojenia obniżył lukę z 11,32% do 9,99%. Na nowych planach dał 11,22% wobec bazowych 10,66%. Średnia przewaga wyniosła −0,56 p.p. z przedziałem od −1,83 do 0,73. Nie potwierdzono poprawy."
+    "W próbie kontrolnej ziarna wyszukiwania wynoszą 910000–910029, a ziarna losowego startu 1110000–1110029. Dla każdej pary porównywanych metod liczymy różnicę w procentach optimum DP. Dodatni wynik oznacza przewagę dostrojonej konfiguracji."
+)
+six_matrix(
+    ["base", "thermal", "tuned", "cold", "LS10", "smart"],
+    ["Bazowe W50", "Strojone W50", "Pełny wybór", "cold", "LS10", "Smart"],
+    "Weryfikacja    /    średnia luka do DP",
+    "R oznacza random, PT oznacza profit_time. Oznaczenia 1, 7 i 30 odpowiadają 200 × 1, 200 × 7 i 1 000 × 30. LS10 i cold mają ruchy pełnego wyboru z tej samej kolumny.",
+    "check",
+    calc=gap,
 )
 p(
-    "Dla empty przy stałych wagach obniżono lukę z 15,65% do 10,81%. Wybrany wariant W90 dał 10,36%. W porównaniu z W90 bez pogorszeń przewaga wyniosła 52,61 p.p. W kontroli aż 17 z 30 biegów zakończyło się zerowym rekordem."
-)
-h("Kontrola dla samych ruchów window")
-p(
-    "Przy profit_time, random i profit_cost pełny wybór wskazał sam window. Przy tej samej sekwencji losowań kontrola cold kończyła z identycznym rekordem. Poprawę wobec W50 wyjaśnia częstsze rozwiązywanie lokalnego problemu przez DP."
-)
-p(
-    "Przy farthest wybrano W90, ale wobec tej samej mieszanki bez pogorszeń różnica wyniosła −0,27 p.p. z przedziałem od −1,03 do 0,48. To zbyt mało, by przypisać przewagę wyżarzaniu."
-)
-note(
-    "Przy pustym starcie łatwo stworzyć słabą kontrolę, ograniczając częstość loop. Wysoka przewaga nad takim wariantem nie oznacza przewagi nad każdą metodą startu."
-)
-
-chapter("7.2    Jakość i czas na tle LS10")
-matrix_starts(
-    ["Wybrane SA", "LS10", "cold", "smart"],
-    [[gap(wk, s, key) for s in starts] for key in ["tuned", "LS10", "cold", "smart"]],
-    "Średnia luka po 1 200 propozycjach",
-    "Nowe ziarna, 200 × 7. LS10 i cold mają te same wagi co wybrane SA w danej kolumnie. Smart ma własny rozkład i bazowe temperatury.",
-    "kontekst",
-)
-dot(
-    starts,
-    [
-        ("W50", lambda s: val(s, "check", "base", "wall_ms"), gray),
-        ("Wybrane SA", lambda s: val(s, "check", "tuned", "wall_ms"), green),
-        ("LS10", lambda s: val(s, "check", "LS10", "wall_ms"), gold),
-    ],
-    "Średni czas rzeczywisty pojedynczego wywołania w nowej próbie. Identyczny budżet propozycji nie gwarantuje identycznego kosztu.",
-    "czas-kontrola",
-    "Czas (ms)",
-)
-p(
-    "Dla random wybrane SA ma lukę 8,48%, LS10 ma 8,83%. Różnica +0,34 p.p. ma przedział od −0,55 do 1,24. Dla profit_time LS10 wygrywa średnio o 0,15 p.p., także bez jednoznacznego rozstrzygnięcia. Dla profit_cost przewaga SA wynosi 2,01 p.p. [1,03 do 2,98]."
-)
-p(
-    "Dla empty LS10 kończy bez zysku w 16 z 30 przypadków. Krótszy czas przy bardzo słabym wyniku bierze się częściowo z tanich prób zastosowania ruchu do pustego planu."
-)
-note(
-    "W 200 × 7 dla random czas rośnie z około 243 ms dla W50 do 364 ms dla samego window. Ta poprawa jakości kosztuje około połowę czasu bazowego więcej."
-)
-
-chapter("7.3    Czy nastawy przenoszą się na inne sieci?")
-for method, t in [("base", "Bazowe W50"), ("tuned", "Wybrane na 200 × 7")]:
-    matrix_starts(
-        [size(c) for c in cases],
-        [[gap(c, s, method) for s in starts] for c in cases],
-        t + "    /    luka do DP",
-        "Porównanie po 30 ziarnach dla każdego startu i rozmiaru. Kolor opisuje poziom luki w obrębie rysunku.",
-        "transfer-" + method,
+    "Dla random średnia poprawa po samym dostrojeniu temperatur W50 wynosi "
+    + " / ".join(
+        signed(float(checks[c, rand, "thermal", "base"]["adv_pp"])) for c in cases
     )
-p(
-    "Przy 200 × 1 wybrane ustawienia dają bardzo podobne wyniki z profit_time i random. Luki wynoszą 3,60% i 3,61%. Najmniejszą średnią w tej próbie ma farthest z W90, czyli 3,35%. Różnice rzędu kilku dziesiątych punktu warto traktować ostrożnie."
-)
-p(
-    "Przy 1 000 × 30 sam window z profit_time osiąga 5,74%, a z random 21,54%. Taki sam operator i taki sam budżet nie usuwają początkowej przewagi planu zachłannego. Przy tej wielkości problemu najpierw warto zadbać o jakość startu."
+    + " p.p. Po dopuszczeniu zmiany ruchów otrzymujemy "
+    + " / ".join(
+        signed(float(checks[c, rand, "tuned", "base"]["adv_pp"])) for c in cases
+    )
+    + " p.p."
 )
 note(
-    "Zmiana z 200 × 7 na 1 000 × 30 jednocześnie zmienia liczbę lotnisk i dni. Ich osobne przekroje pokazano w części 3.2. Na sieciach dodatkowych sprawdzono przeniesienie wyboru, bez powtórnego strojenia."
+    "Przedziały na kolejnych stronach to percentyle 2,5 i 97,5 z 5 000 losowań po 30 par z powtórzeniami. Są orientacyjne, bez poprawki na wielokrotne porównania. Dane rynku i graf pozostają stałe."
 )
 
-chapter("8    Zestawienie nastaw według startu")
-h("Gdy chcemy zachować wszystkie ruchy i wagi W50")
-p(
-    "Wspólne są N = 1 200, L = 10 i chłodzenie geometryczne z automatycznym α. Zmieniają się temperatury. Poniżej podano minima z serii strojenia. Rysunek pokazuje wynik na oddzielnych ziarnach dla 200 × 7."
+
+def profile_page(i, c, text):
+    chapter(f"7.{i}    {size(c)}    /    wynik po strojeniu")
+    dist_chart(c, "base")
+    matrix(
+        ["Bazowe W50", "Pełny wybór", "LS10"],
+        starts,
+        [
+            [val(s, "check", key, "wall_ms", c) for s in starts]
+            for key in ["base", "tuned", "LS10"]
+        ],
+        "Czas rzeczywisty solvera (ms)",
+        "Średnia z 30 wywołań. Krótki czas może również oznaczać wiele szybkich odrzuceń niewykonalnych propozycji.",
+        "",
+        0,
+        300,
+        "czas-" + c,
+    )
+    for s in [rand, pt]:
+        r = checks[c, s, "tuned", "base"]
+        other = checks[c, s, "tuned", "LS10"]
+        p(
+            f"{s} uzyskuje lukę {fmt(gap(c, s, 'tuned'))}% wobec bazowych {fmt(gap(c, s, 'base'))}%. Wygrywa z W50 w {r['wins']} z 30 porównań. Średnia różnica względem LS10 wynosi {signed(float(other['adv_pp']))} p.p. z przedziałem od {fmt(other['low_pp'])} do {fmt(other['high_pp'])}."
+        )
+    note(text)
+
+
+profile_page(
+    1,
+    day,
+    "Dla obu głównych startów przedziały względem bazowego W50 obejmują zero. Wygrana na etapie strojenia nie wystarcza do wykazania przewagi na innych planach.",
 )
-code(
-    "profit_time     T₀ =     100 zł      Tₖ = 100 zł     stała\nrandom          T₀ = 200 000 zł      Tₖ = 100 zł\nprofit_cost     T₀ =  10 000 zł      Tₖ =  10 zł\nfarthest        T₀ =  50 000 zł      Tₖ = 100 zł\nempty           T₀ ≈ 994 992 zł      Tₖ = 100 zł     p₀ = 99%"
+profile_page(
+    2,
+    wk,
+    "Dla random zmiana temperatury początkowej na 200 tys. zł poprawiła wynik na zbiorze do strojenia, lecz nie potwierdziła poprawy w próbie kontrolnej. Korzyść przyniósł wybór pojedynczego ruchu window.",
 )
-dot(
-    starts,
-    [
-        ("Bazowe W50", lambda s: gap(wk, s, "base"), gray),
-        ("Po strojeniu W50", lambda s: gap(wk, s, "thermal"), blue),
-    ],
-    "Wyniki przy stałych wagach 1 1 1 1 1 1 6. Zmiana temperatur wyraźnie pomogła przy pustym starcie. Dla random na nowych profilach średnia była słabsza.",
-    "wybor-temperatur",
-)
-h("Jak użyć tej listy")
-p(
-    "Dla profit_time i profit_cost różnice względem bazowego W50 na nowych ziarnach są mniejsze niż 0,01 p.p. Przy random pozostałbym przy bazowych temperaturach, jeśli wagi muszą zostać zachowane. Dla farthest poprawa wyniosła 0,75 p.p., lecz przedział obejmuje zero. Dla empty poprawa o 4,85 p.p. ma dodatni przedział od 1,11 do 11,19."
-)
-note(
-    "Wersja ze stałą temperaturą 100 zł jest przypadkiem granicznym T₀ = Tₖ. Wariant p₀ = 99% w pliku wynikowym ma dokładną wartość −10 000 / ln(0,99)."
+profile_page(
+    3,
+    mo,
+    "Przy obu głównych startach wybrano sam window. Kontrola cold daje te same rekordy. Poprawa względem W50 wynika z lokalnej przebudowy trasy. Dłuższy horyzont i większa sieć zmieniają się jednocześnie.",
 )
 
-chapter("8.1    Końcowy wybór ruchów i parametrów")
-p(
-    "W każdym przypadku sprawdzono 1 200 propozycji, 10 prób na poziom i chłodzenie geometryczne z automatycznym α. Poniższe wektory są zgodne z kolejnością parametrów w weights.py."
+
+def name_of(row):
+    if row["mode"] != "weighted":
+        return "tryb " + row["mode"]
+    w = row["weights"]
+    names = {
+        "0 0 0 0 0 0 1": "sam window",
+        "1 1 1 1 1 1 54": "W90",
+        "1 1 1 1 1 1 18": "W75",
+        "1 1 1 1 1 1 6": "W50",
+        "0 10 0 0 0 0 90": "loop + window",
+    }
+    return names.get(w, w)
+
+
+def config_line(c, s, method):
+    r = record(s, "check", method, c)
+    temp = fmt(r["t0"], 0) + " → " + fmt(r["tk"], 0)
+    if name_of(r) == "sam window":
+        temp = "bez strat"
+    curve = compact(r["cooling"]) if r["alpha"] == "" else "α " + compact(r["alpha"])
+    if name_of(r) == "sam window":
+        curve = "—"
+    return f"{s:<12} {name_of(r):<15} {temp:<17} {curve:<9} {r['level']:>4}"
+
+
+def settings(i, c, conclusion):
+    chapter("8." + str(i) + "    Nastawy dla " + size(c))
+    note(
+        "Budżet N = 1 200. Kwoty w zł zaokrąglono do jedności. L to liczba prób na poziom. Dla harmonogramu geometrycznego bez jawnego α mnożnik wyznaczany jest automatycznie."
+    )
+    for title, v in [
+        ("Stałe wagi W50, dobór parametrów temperatury", "thermal"),
+        ("Dobór parametrów z możliwością zmiany ruchów", "tuned"),
+    ]:
+        h(title)
+        code(
+            "Start        Ruchy           T₀ → Tₖ           Krzywa       L\n"
+            + "\n".join(config_line(c, s, v) for s in starts)
+        )
+    dot(
+        starts,
+        [
+            ("Bazowe", lambda s: gap(c, s, "base"), gray),
+            ("Strojone W50", lambda s: gap(c, s, "thermal"), blue),
+            ("Pełny wybór", lambda s: gap(c, s, "tuned"), green),
+        ],
+        "Średnia luka w niezależnej próbie. W każdym wierszu porównujemy identyczne wejścia.",
+        "ustawienia-" + c,
+    )
+    p(conclusion)
+    note(
+        "W50, W75 i W90 mają sześć wag równych 1, a siódmą odpowiednio 6, 18 i 54. Loop + window to 10% i 90%. Sam window ma wagi 0 0 0 0 0 0 1. Nie proponuje strat, więc T nie ma wpływu. Pełne nastawy zapisano w check-summary.csv i choices.csv w katalogu danej sieci."
+    )
+
+
+settings(
+    1,
+    day,
+    "Dla random po strojeniu samej temperatury luka wyniosła 4,11%, a przy wybranym udziale 75% window uzyskano 4,14%. Przy profit_time strojenie chłodzenia W50 dało 3,33%, a W90 dało 3,75%. Nie ma podstaw, aby w każdym krótkim planie zwiększać udział window.",
 )
-code(
-    "start           shift loop detour remove retime replace window\nprofit_time       0     0     0      0      0      0      1\nrandom            0     0     0      0      0      0      1\nprofit_cost       0     0     0      0      0      0      1\nfarthest          1     1     1      1      1      1     54\nempty             1     1     1      1      1      1     54"
+settings(
+    2,
+    wk,
+    "Dla najwyższego zysku spośród pięciu wybranych ustawień SA najlepiej wypadł profit_time z samym window. W przypadku empty mechanizm przyjmowania strat pozwala zbudować plan, który później można poprawiać lokalnym DP.",
 )
-p(
-    "Pierwsze trzy starty używają samego window. W pomiarze ustawiono 10 000 → 100 zł. Temperatura nie wpływa wtedy na decyzje. Dwa ostatnie używają W90 i 200 000 → 100 zł. Tu część ruchów może obniżyć zysk."
-)
-dot(
-    starts,
-    [
-        ("W50", lambda s: val(s, "check", "base", "profit_pln") / 1e6, gray),
-        ("Pełny wybór", lambda s: val(s, "check", "tuned", "profit_pln") / 1e6, green),
-    ],
-    "Średni zysk na nowych ziarnach, 200 × 7. Najlepszy wynik pośród pięciu wybranych wariantów SA daje profit_time i sam window, około 3 458 908 zł.",
-    "zysk",
-    "Zysk (mln zł)",
-)
-h("Wniosek końcowy")
-p(
-    "Do maksymalizacji zysku w tym modelu zacząłbym od profit_time i lokalnej przebudowy okna. Do badania mechanizmu wyżarzania wybrałbym empty i W90 oraz porównanie z cold. Dla random największą potwierdzoną korzyść dała zmiana częstości window. Samo podniesienie temperatury okazało się zawodne na nowych planach."
-)
-note(
-    "Wybór dotyczy zbadanej siatki i budżetu. Nie jest dowodem globalnej optymalności. Pełne nastawy i wyniki kontrolne zawierają pliki choices.csv, check-summary.csv i pairs.csv w research/synthesis."
+settings(
+    3,
+    mo,
+    "Przy 1 000 lotnisk i 30 dniach zacząłbym od profit_time i samego window. Skok między 5,74% i 21,54% luki przy zmianie startu na random jest większy niż rozstęp dla dowolnego parametru chłodzenia. Przy ograniczonym czasie warto najpierw zadbać o jakość startu.",
 )
 export()

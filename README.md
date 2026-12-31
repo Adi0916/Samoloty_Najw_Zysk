@@ -8,36 +8,43 @@ Jeden samolot startuje z bazy (domyślnie `EPWA`), wykonuje loty między lotnisk
 * **heurystyka** (`search.py`) – lokalne przeszukiwanie z wieloma startami (`empty`, `farthest`, `profit_cost`, `profit_time`) i czterema operatorami sąsiedztwa (`shift`, `loop`, `detour`, `remove`).
 * **symulowane wyżarzanie** (`annealing.py`) – te same ruchy, trzy krzywe chłodzenia, opcjonalny stały mnożnik temperatury oraz zapis najlepszego planu.
 
-## Raport zbiorczy SA dla pięciu startów
+## Raport zbiorczy SA dla trzech sieci i pięciu startów
 
-[Raport zbiorczy PDF](output/pdf/SA-Synteza.pdf) · [Edytowalny Word](output/SA-Synteza.docx) · [Parametry serii](research/synthesis_design.py) · [Wyniki pomiarów](research/synthesis) · [Kontrole](tests/test_synthesis.py)
+[Raport PDF](output/pdf/SA-Synteza.pdf) · [Edytowalny Word](output/SA-Synteza.docx) · [Panel interaktywny](docs/Sieci-SA.html) · [59 wykresów i ilustracji PNG](output/SA-Synteza-wykresy.zip) · [Wyniki CSV](research/networks) · [Testy zgodności](tests/test_networks.py)
 
-Raport łączy wcześniejsze serie i nowe pomiary. W głównej analizie jest 16 800 biegów w 560 grupach po 30 ziaren. Z tego 2 220 pomiarów pochodzi z `sa_grid`, a 14 580 to nowe pomiary obejmujące 18 036 000 propozycji. Wykresy historyczne dla innych sieci, trybów i czterech klasycznych ruchów opisują osobne serie. Odtworzenia do rysunków nie zwiększają liczby niezależnych prób.
+Pobierz plik `Sieci-SA.html` i otwórz go w przeglądarce. Panel działa offline. Wybierz start, parametr, miarę i punkt serii. Mniejsza luka do optimum DP oznacza lepszy wynik.
 
-* **Strony 1–8** wyjaśniają [implementację SA](src/samoloty_najw_zysk/annealing.py), [klasyczne ruchy](src/samoloty_najw_zysk/moves.py), [lokalne DP](src/samoloty_najw_zysk/neighborhoods.py) i [wagi](src/samoloty_najw_zysk/weights.py). Wbudowany tryb `window` dzieli losowania po połowie między klasykę i przebudowę okna. Sam operator `window` ma jawne wagi `0 0 0 0 0 0 1`.
-* **Strony 9–17** obejmują metodę, porównanie startów oraz krzywe parametrów. Pełny przekrój wykonano na 200 lotniskach i 7 dniach. Wariant W50 ma wagi `1 1 1 1 1 1 6`. W trybie W90 ostatnia waga wynosi 54. Start `random` służy do badań przez [random_profile.py](research/random_profile.py). Program i domyślne opcje GUI pozostały bez zmian.
-* **Strony 18–23** pokazują pojedyncze ruchy, mieszanki i wagi, próbę wyjścia z pustego planu, trajektorie i kontekst LS. Wyniki wbudowanych trybów przy T₀ = 500 zł pochodzą z [moves](research/moves). Wyniki klasyki bez lokalnego DP pochodzą z [plain](research/plain).
-* **Strony 24–29** podają kontrolę na nowych ziarnach i końcowy wybór ustawień. [choices.csv](research/synthesis/choices.csv) zawiera dwa wybory z 200 × 7 przy 1 200 propozycjach. Pole `thermal` oznacza najlepszą regulację temperatur przy W50, a `key` najlepszą pełną konfigurację z siatki głównej. [check-summary.csv](research/synthesis/check-summary.csv) pokazuje wyniki obu wyborów na nowych ziarnach w 200 × 1, 200 × 7 i 1 000 × 30. [pairs.csv](research/synthesis/pairs.csv) podaje różnice w złotych i punktach procentowych optimum z 95% przedziałami bootstrap.
+W każdej z trzech pełnych sieci **200 × 1, 200 × 7 i 1000 × 30** (lotniska × dni) wykonano ten sam zestaw 15 360 prób. Dodatkowe 540 prób obejmuje dziewięć pozostałych kombinacji rozmiaru i horyzontu. Łącznie to **46 620 uruchomień**. Są to instancje obliczeniowe o pełnej siatce połączeń. Dane wejściowe i reguły budowy grafu opisują [generator](research/dense_model.py) i rozdział 3 raportu.
 
-### Jak sprawdzić wynik lub powtórzyć badanie
+* **Strony 1–8** omawiają [algorytm SA](src/samoloty_najw_zysk/annealing.py), [ruchy klasyczne](src/samoloty_najw_zysk/moves.py), [lokalne DP](src/samoloty_najw_zysk/neighborhoods.py) i [wagi](src/samoloty_najw_zysk/weights.py). Punktem odniesienia jest W50 (`base`) z wagami `1 1 1 1 1 1 6`. Nazwa dotyczy ustawień algorytmu. Każdy start ma własny wynik W50.
+* **Strony 9–23** pokazują pięć startów, skalę problemu i wpływ T₀, p₀, Tₖ, α, długości poziomu, krzywej chłodzenia oraz budżetu na jakość i czas. Start [random](research/random_profile.py) to losowy spójny plan. Dla niego i `profit_time` wykonano też przekroje wbudowanych trybów smart i window.
+* **Strony 24–30** porównują ruchy pojedyncze, wagi, przebiegi poprawy, LS10 i kontrolę bez przyjmowania strat. Tryb window przydziela 50% prób czterem klasycznym ruchom, a 50% przebudowie okna. Sam operator window ma wagi `0 0 0 0 0 0 1`. Zysk z lokalnego DP w tym ostatnim wariancie nie dowodzi skuteczności akceptacji pogorszeń.
+* **Strony 31–37** przedstawiają niezależną weryfikację, porównania parami i dobrane nastawy dla każdego startu oraz sieci. Przy 1 200 próbach wybrany wariant dla `profit_time` uzyskał kolejno średnie luki 3,75%, 3,69% i 5,74%, a dla `random` odpowiednio 4,14%, 8,48% i 21,54%. Dla jednego dnia oba przedziały 95% przewagi nad W50 obejmują zero.
 
-W katalogu [research/synthesis](research/synthesis) najpierw wybierz plik `fit-axes.csv`, `modes-axes.csv` lub `check-axes.csv`. Odszukaj start, parametr i nastawę. Kolumny `source_stage` i `key` wskazują serię i konfigurację w odpowiednim pliku `*-summary.csv` oraz `*-raw.csv`. Łącz wiersze po instancji, starcie, serii i kluczu. Wspólne punkty kilku wykresów mają jeden pomiar. Tryby `smart` i `window` przy ustawieniach domyślnych korzystają bezpośrednio z serii `fit`.
+### Jak odczytać i odtworzyć wyniki
 
-W surowych danych `initial`, `best` i `dp` są w groszach. `seed` jest ziarnem wyszukiwania, a `profile` ziarnem generatora startu losowego. Gdy `source` zaczyna się od `sa_grid/`, końcówka identyfikuje etykietę z [wcześniejszej serii](research/sa_grid/raw.csv). Tam rejestrowano ślad i czas procesora. W nowej serii rejestrowano czas procesora i zegarowy bez śladu. `gap` i `start_gap` w podsumowaniach są średnimi lukami do optimum w procentach. `sd` to odchylenie standardowe luki końcowej. Dodatnia wartość `adv_pp` w porównaniach oznacza przewagę wariantu `run` nad `vs`.
+[Projekt badania](research/synthesis_design.py) ustala wspólną siatkę parametrów. Seria `fit` obejmuje 346 konfiguracji ze startami, `modes` dodaje 124, a `context` kolejne 12. Każdą porównano na 30 ziarnach 60–89. W ramach pary ten sam start i ziarno obowiązują dla wszystkich nastaw. Osobno dla każdej sieci i startu wybieramy najmniejszą średnią lukę przy 1 200 próbach, raz z wagami W50, raz z możliwością zmiany ruchów. W `check` weryfikujemy 6 wariantów × 5 startów na rozłącznych ziarnach 910000–910029. To powtórzenia na tych samych sieciach. Porównanie 200 × 7 z 1000 × 30 zmienia również liczbę dni.
 
-Do sprawdzenia załączonych danych wystarczy `uv run --frozen python -m pytest -q tests/test_synthesis.py`. Pełna procedura poniżej korzysta z lokalnej migawki, nie wymaga API i zapisuje serię roboczą do `results/synthesis`. Etap `check` wymaga ukończonego podsumowania `fit`. Podział obliczeń między procesy umożliwiają opcje `--jobs J --part I` z kolejnymi I od 0 do J−1. Uruchom wszystkie części danego etapu przed podsumowaniem. Przy dużych grafach każdy proces wymaga osobnej pamięci.
+W katalogu [200x1](research/networks/200x1), [200x7](research/networks/200x7) lub [1000x30](research/networks/1000x30) znajdź parametr i nastawę w `*-axes.csv`. Pola `source_stage`, `start` i `key` wskazują wiersz w `*-summary.csv` oraz próby w `*-raw.csv`. Wspólne punkty kilku osi korzystają z jednego pomiaru. Pola `initial`, `best`, `dp` są w groszach. `seed` steruje wyszukiwaniem, a `profile` losowaniem planu. `gap` i `sd` to średnia luka w procentach i jej odchylenie w punktach procentowych. Czasy CPU i zegarowy w ms dotyczą wyszukiwania bez generowania grafu i startu. Zależą od komputera i równoległego obciążenia.
+
+[Zakresy wrażliwości](research/networks/effects.csv) to różnice maksimum i minimum średniej luki w obrębie osi. Plik `choices.csv` zawiera wybór z serii fit. W `pairs.csv` dodatnie `adv_pp` oznacza przewagę wariantu `run` nad `vs`. Osobne pliki `scale-*.csv` służą wyłącznie do porównania skali przy W50.
+
+Kontrolę danych uruchamia `uv run --frozen python -m pytest -q tests/test_networks.py`. Pełne obliczenia wykorzystują lokalną migawkę bez pobierania danych z API. Wyniki robocze trafiają do `results/networks`. Podział na procesy umożliwiają opcje `--jobs J --part I` z kolejnymi I od 0 do J−1. Przed podsumowaniem należy ukończyć wszystkie części etapu. Każdy proces utrzymuje własny graf w pamięci.
 
 ```powershell
-uv run --frozen --with numpy==2.5.5 python -m research.synthesis_bench --stage fit
-uv run --frozen python -m research.synthesis_summary --stage fit
-uv run --frozen --with numpy==2.5.5 python -m research.synthesis_bench --stage modes
-uv run --frozen python -m research.synthesis_summary --stage modes
-uv run --frozen --with numpy==2.5.5 python -m research.synthesis_bench --stage check
-uv run --frozen python -m research.synthesis_summary --stage check
-uv run --frozen --with numpy==2.5.5 python -m research.synthesis_replay
+uv run --frozen --with numpy==2.5.5 python -m research.network_bench
+uv run --frozen --with numpy==2.5.5 python -m research.network_summary
+uv run --frozen --with numpy==2.5.5 python -m research.network_bench --stages check
+uv run --frozen --with numpy==2.5.5 python -m research.network_summary --check
+uv run --frozen --with numpy==2.5.5 python -m research.network_scale
 ```
 
-[Generator raportu](docs/raport_synteza.py) korzysta z załączonych danych w `research`. Polecenie `uv run --frozen --with python-docx --with pillow python docs/raport_synteza.py` na Windows z fontami Arial zapisuje DOCX w `output` i komplet PNG w `results/synthesis/wykresy`. Komentarze liczbowe dotyczą tej serii. Plik PDF wyeksportowano z Worda.
+Generatory czytają opublikowane CSV z `research/networks`. Raport korzysta też z przykładów ruchów i śladów przebiegów z `research/sa_grid` oraz `research/synthesis`. Do odtworzenia Worda i grafik potrzebne są czcionki Arial i Times New Roman w Windows. Eksport PDF wykonano w Wordzie.
+
+```powershell
+uv run --frozen python docs/network_panel.py
+uv run --frozen --with python-docx --with pillow python docs/raport_synteza.py
+```
 
 ## Losowy start i SA bez window i retime
 

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SA • Wrażliwość w trzech sieciach</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.48 system-ui;color:#162e45;background:#eff3f5;margin:0}main{max-width:1180px;padding:24px clamp(14px,4vw,48px);margin:auto}header{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;letter-spacing:1px;color:#225857}h1{font-size:clamp(23px,3vw,34px);line-height:1.13;letter-spacing:-.7px;margin:24px 0 10px}p{margin:8px 0 18px;color:#3c5664}section{border:1px solid #d6e0e5;background:white;border-radius:12px;padding:20px;margin-top:18px}.choices,#details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}label,select,button{font:inherit}label{font-size:14px;font-weight:600}select,button{display:block;color:inherit;width:100%;margin-top:5px;border:1px solid #bfd0db;padding:10px;border-radius:6px;background:white}select:focus,button:focus{outline:2px solid teal}button{width:auto;cursor:pointer}#details div{border-top:4px solid;padding:10px 0 2px}b{display:block;font-size:24px}#legend{display:flex;gap:22px;flex-wrap:wrap;font-weight:700;margin-bottom:12px}.scroll{overflow-x:auto}svg{display:block;width:100%;min-width:715px;font-family:inherit}#tip,footer{font-size:14px;color:#46616f}footer{margin:18px auto}a{color:#145487}#note{margin:0}h2{font-size:19px;margin:8px 0}#focus{margin-top:15px;display:flex;align-items:center;gap:12px}#focus select{width:auto;min-width:125px}#plot [tabindex]:focus{outline:2px solid #156e68} @media(max-width:670px){.choices{grid-template-columns:1fr}#details{grid-template-columns:1fr}#legend{gap:10px;font-size:14px}section{padding:12px}header{font-size:11px}}
+</style>
+<main><header><span>BO2 &nbsp; / &nbsp; SYMULOWANE WYŻARZANIE</span><a href="../output/pdf/SA-Synteza.pdf">Raport PDF</a></header>
+<h1>Jak nastawy SA wpływają na wynik?</h1>
+<p>Porównaj trzy sieci dla tego samego startu. Każdy punkt jest średnią z 30 ziaren. Niższa luka oznacza większy zysk.</p>
+<div class="choices"><label>Plan początkowy<select id="start"></select></label><label>Parametr lub porównanie<select id="factor"></select></label><label>Miara<select id="metric"></select></label></div>
+<section><div id="legend"></div><div class="scroll"><svg id="plot" role="group" aria-label="Wyniki trzech sieci"></svg></div>
+<div id="tip">Wybierz punkt na wykresie lub nastawę poniżej. Linie łączą tylko przebadane wartości.</div>
+<div id="focus"><label for="point">Wybrana nastawa</label><select id="point"></select></div><div id="details" aria-live="polite"></div></section>
+<section><h2 id="heading"></h2><p id="note"></p></section>
+<footer>W50 ma wagi 1 1 1 1 1 1 6. Domyślne ustawienia doświadczenia to 1 200 prób, 10 prób na poziom, chłodzenie geometryczne od 10 000 do 100 zł. Czas solvera nie zawiera przygotowania grafu ani startu. Dla α punkt odniesienia „auto” jest osobną kategorią. Dodatkowe przekroje trybów smart i window są dostępne dla random oraz profit_time.</footer>
+</main><script>
+"use strict";
+const data=PANEL_DATA;
+const el=id=>document.getElementById(id);
+const defs={initial_pln:"Temperatura T₀ (zł)",final_pln:"Temperatura Tₖ (zł)",p0:"Szansa p₀ (%)",per_level:"Próby na poziom L",steps:"Liczba prób N",alpha:"Mnożnik α",cooling:"Krzywa chłodzenia",hot:"Krzywa przy T₀ 200 tys. zł",share:"Udział window (%)",share500:"Udział window przy T₀ 500 zł",share200000:"Udział window przy T₀ 200 tys. zł",mix:"Mieszanki wag",single:"Pojedyncze ruchy",launch:"Udział loop w loop + window (%)",mode:"Wbudowane tryby",check:"Niezależna weryfikacja"};
+const metrics=["","Luka do optimum (%)","Odchylenie luki (p.p.)","Czas CPU (ms)","Czas rzeczywisty (ms)","Zysk (zł)","Liczba przyjętych strat"];
+const cases=Object.keys(data.random.steps), colors=["#215ca8","#087967","#b54d17"];
+const display={geometric:"geom.",reciprocal:"odwrotna",linear:"liniowa",half:"W50",four:"cztery",equal:"równe",full:"sam window",thermal:"str. W50",tuned:"wybrane",base:"W50"};
+const desc={check:"Nastawy wybrano osobno na każdej sieci. Porównanie ma rozłączne ziarna względem strojenia. Wybrane SA, cold i LS10 stosują ten sam rozkład ruchów.",mode:"Tryb window dzieli próby po połowie między klasykę i lokalne DP. W smart szansa przebudowy okna wynosi 25%.",single:"Każdy ruch działa samodzielnie. Przy empty tylko loop potrafi wstawić pierwszy lot.",share:"Pozostałe sześć ruchów ma równe udziały. Przy 100% window lokalne DP nie proponuje pogorszeń.",p0:"p₀ jest szansą przyjęcia straty dokładnie 10 000 zł na pierwszym poziomie. T₀ wynosi −10 000 / ln(p₀).",alpha:"Przy α = 1 temperatura jest stała. Tryb auto dobiera mnożnik tak, by osiągnąć Tₖ na ostatnim poziomie."};
+const fmt=v=>v.toLocaleString("pl-PL",{minimumFractionDigits:2,maximumFractionDigits:2});
+const label=v=>display[v]??v.replace(".",",");
+function options(id,values,selected){
+ const node=el(id);node.replaceChildren(...values.map(([k,t])=>new Option(t,k)));
+ if(values.some(([k])=>k===selected))node.value=selected;
+}
+function title(k){const a=k.split(".");return (a.length>1?a[0]+" · ":"")+defs[a.at(-1)]}
+function refresh(){
+ const factors=Object.keys(data[el("start").value]).filter(f=>!["control","ref"].includes(f));
+ options("factor",factors.map(k=>[k,title(k)]),el("factor").value||"initial_pln");draw();
+}
+function draw(){
+ const f=el("factor").value, s=el("start").value, sets=data[s][f], key=f.split(".").at(-1);
+ options("metric",metrics.map((t,i)=>[String(i),t]).filter(([k])=>k!=="0"&&!(f==="check"&&k==="6")),el("metric").value);
+ const m=+el("metric").value, names=sets[cases[0]].map(r=>r[0]);
+ const categorical=names.some(v=>!Number.isFinite(+v));
+ const log=["steps","initial_pln","final_pln","per_level"].includes(key);
+ const W=Math.max(970,128*names.length), left=126, right=W-57, bottom=317;
+ let vals=Object.values(sets).flatMap(rows=>rows.map(r=>r[m])),min=Math.min(...vals),max=Math.max(...vals),pad=Math.max(.08*(max-min),.02);
+ min=Math.max(0,min-pad);max+=pad;
+ const X=names.map((n,i)=>categorical?i:log?Math.log(+n):+n), x=i=>left+(right-left)*(X[i]-X[0])/(X.at(-1)-X[0]), y=v=>bottom-252*(v-min)/(max-min);
+ const svg=el("plot");svg.setAttribute("viewBox","0 0 "+W+" 412");svg.replaceChildren();
+ function node(type,attrs,t=""){
+  const n=document.createElementNS("http://www.w3.org/2000/svg",type);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);n.textContent=t;svg.append(n);return n;
+ }
+ function text(a,b,t,anchor="middle"){node("text",{x:a,y:b,"text-anchor":anchor,fill:"#26475d","font-size":15},t)}
+ text(7,22,metrics[m],"start");
+ for(let j=0;j<=5;j++){const v=min+j*(max-min)/5;node("line",{x1:left,x2:right,y1:y(v),y2:y(v),stroke:"#d7e2e7"});text(left-13,y(v)+5,fmt(v),"end")}
+ names.forEach((v,i)=>text(x(i),bottom+30,label(v)));
+ text(W/2,395,title(f)+(log?" · skala logarytmiczna":""));
+ options("point",names.map((k,i)=>[String(i),label(k)]),"0");
+ const cursor=node("line",{x1:left,x2:left,y1:54,y2:bottom,stroke:"#5f727f","stroke-dasharray":"4 6"});
+ function focus(i){
+  cursor.setAttribute("x1",x(i));cursor.setAttribute("x2",x(i));el("point").value=i;
+  el("details").replaceChildren(...cases.map((c,j)=>{
+   const div=document.createElement("div");div.style.borderColor=colors[j];const row=sets[c][i];
+   div.textContent=c.replace("x"," × ");const b=document.createElement("b");b.textContent=fmt(row[m]);div.append(b,"Luka "+fmt(row[1])+"% · CPU "+fmt(row[3])+" ms");return div;
+  }));
+ }
+ cases.forEach((c,j)=>{
+  const rs=sets[c];
+  if(!categorical)node("polyline",{points:rs.map((r,i)=>x(i)+","+y(r[m])).join(" "),fill:"none",stroke:colors[j],"stroke-width":3});
+  rs.forEach((r,i)=>{
+   const dot=node("circle",{cx:x(i)+(categorical?(j-1)*15:0),cy:y(r[m]),r:6,fill:colors[j],stroke:"white",tabindex:0,"aria-label":c+" "+label(r[0])+" "+fmt(r[m])});
+   dot.onfocus=dot.onmouseenter=dot.onclick=()=>focus(i);
+  });
+ });
+ el("point").onchange=()=>focus(+el("point").value);
+ el("heading").textContent=title(f)+" · "+s;
+ el("note").textContent=desc[key]||"Kolory oznaczają te same sieci na całym panelu. Porównując rozmiary, pamiętaj, że w 1 000 × 30 zmieniają się jednocześnie liczba lotnisk i horyzont.";
+ focus(Math.max(0,names.indexOf(({initial_pln:"10000",final_pln:"100",per_level:"10",steps:"1200",share:"50",check:"tuned"})[key])));
+}
+cases.forEach((c,j)=>{const a=document.createElement("span");a.style.color=colors[j];a.textContent="● "+c.replace("x"," × ");el("legend").append(a)});
+options("start",Object.keys(data).map(s=>[s,s]),"random");
+el("start").onchange=refresh;el("metric").onchange=el("factor").onchange=draw;refresh();
+</script></html>
