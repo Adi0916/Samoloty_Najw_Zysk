@@ -8,6 +8,37 @@ Jeden samolot startuje z bazy (domyślnie `EPWA`), wykonuje loty między lotnisk
 * **heurystyka** (`search.py`) – lokalne przeszukiwanie z wieloma startami (`empty`, `farthest`, `profit_cost`, `profit_time`) i czterema operatorami sąsiedztwa (`shift`, `loop`, `detour`, `remove`).
 * **symulowane wyżarzanie** (`annealing.py`) – te same ruchy, trzy krzywe chłodzenia, opcjonalny stały mnożnik temperatury oraz zapis najlepszego planu.
 
+## Raport zbiorczy SA dla pięciu startów
+
+[Raport zbiorczy PDF](output/pdf/SA-Synteza.pdf) · [Edytowalny Word](output/SA-Synteza.docx) · [Parametry serii](research/synthesis_design.py) · [Wyniki pomiarów](research/synthesis) · [Kontrole](tests/test_synthesis.py)
+
+Raport łączy wcześniejsze serie i nowe pomiary. W głównej analizie jest 16 800 biegów w 560 grupach po 30 ziaren. Z tego 2 220 pomiarów pochodzi z `sa_grid`, a 14 580 to nowe pomiary obejmujące 18 036 000 propozycji. Wykresy historyczne dla innych sieci, trybów i czterech klasycznych ruchów opisują osobne serie. Odtworzenia do rysunków nie zwiększają liczby niezależnych prób.
+
+* **Strony 1–8** wyjaśniają [implementację SA](src/samoloty_najw_zysk/annealing.py), [klasyczne ruchy](src/samoloty_najw_zysk/moves.py), [lokalne DP](src/samoloty_najw_zysk/neighborhoods.py) i [wagi](src/samoloty_najw_zysk/weights.py). Wbudowany tryb `window` dzieli losowania po połowie między klasykę i przebudowę okna. Sam operator `window` ma jawne wagi `0 0 0 0 0 0 1`.
+* **Strony 9–17** obejmują metodę, porównanie startów oraz krzywe parametrów. Pełny przekrój wykonano na 200 lotniskach i 7 dniach. Wariant W50 ma wagi `1 1 1 1 1 1 6`. W trybie W90 ostatnia waga wynosi 54. Start `random` służy do badań przez [random_profile.py](research/random_profile.py). Program i domyślne opcje GUI pozostały bez zmian.
+* **Strony 18–23** pokazują pojedyncze ruchy, mieszanki i wagi, próbę wyjścia z pustego planu, trajektorie i kontekst LS. Wyniki wbudowanych trybów przy T₀ = 500 zł pochodzą z [moves](research/moves). Wyniki klasyki bez lokalnego DP pochodzą z [plain](research/plain).
+* **Strony 24–29** podają kontrolę na nowych ziarnach i końcowy wybór ustawień. [choices.csv](research/synthesis/choices.csv) zawiera dwa wybory z 200 × 7 przy 1 200 propozycjach. Pole `thermal` oznacza najlepszą regulację temperatur przy W50, a `key` najlepszą pełną konfigurację z siatki głównej. [check-summary.csv](research/synthesis/check-summary.csv) pokazuje wyniki obu wyborów na nowych ziarnach w 200 × 1, 200 × 7 i 1 000 × 30. [pairs.csv](research/synthesis/pairs.csv) podaje różnice w złotych i punktach procentowych optimum z 95% przedziałami bootstrap.
+
+### Jak sprawdzić wynik lub powtórzyć badanie
+
+W katalogu [research/synthesis](research/synthesis) najpierw wybierz plik `fit-axes.csv`, `modes-axes.csv` lub `check-axes.csv`. Odszukaj start, parametr i nastawę. Kolumny `source_stage` i `key` wskazują serię i konfigurację w odpowiednim pliku `*-summary.csv` oraz `*-raw.csv`. Łącz wiersze po instancji, starcie, serii i kluczu. Wspólne punkty kilku wykresów mają jeden pomiar. Tryby `smart` i `window` przy ustawieniach domyślnych korzystają bezpośrednio z serii `fit`.
+
+W surowych danych `initial`, `best` i `dp` są w groszach. `seed` jest ziarnem wyszukiwania, a `profile` ziarnem generatora startu losowego. Gdy `source` zaczyna się od `sa_grid/`, końcówka identyfikuje etykietę z [wcześniejszej serii](research/sa_grid/raw.csv). Tam rejestrowano ślad i czas procesora. W nowej serii rejestrowano czas procesora i zegarowy bez śladu. `gap` i `start_gap` w podsumowaniach są średnimi lukami do optimum w procentach. `sd` to odchylenie standardowe luki końcowej. Dodatnia wartość `adv_pp` w porównaniach oznacza przewagę wariantu `run` nad `vs`.
+
+Do sprawdzenia załączonych danych wystarczy `uv run --frozen python -m pytest -q tests/test_synthesis.py`. Pełna procedura poniżej korzysta z lokalnej migawki, nie wymaga API i zapisuje serię roboczą do `results/synthesis`. Etap `check` wymaga ukończonego podsumowania `fit`. Podział obliczeń między procesy umożliwiają opcje `--jobs J --part I` z kolejnymi I od 0 do J−1. Uruchom wszystkie części danego etapu przed podsumowaniem. Przy dużych grafach każdy proces wymaga osobnej pamięci.
+
+```powershell
+uv run --frozen --with numpy==2.5.5 python -m research.synthesis_bench --stage fit
+uv run --frozen python -m research.synthesis_summary --stage fit
+uv run --frozen --with numpy==2.5.5 python -m research.synthesis_bench --stage modes
+uv run --frozen python -m research.synthesis_summary --stage modes
+uv run --frozen --with numpy==2.5.5 python -m research.synthesis_bench --stage check
+uv run --frozen python -m research.synthesis_summary --stage check
+uv run --frozen --with numpy==2.5.5 python -m research.synthesis_replay
+```
+
+[Generator raportu](docs/raport_synteza.py) korzysta z załączonych danych w `research`. Polecenie `uv run --frozen --with python-docx --with pillow python docs/raport_synteza.py` na Windows z fontami Arial zapisuje DOCX w `output` i komplet PNG w `results/synthesis/wykresy`. Komentarze liczbowe dotyczą tej serii. Plik PDF wyeksportowano z Worda.
+
 ## Losowy start i SA bez window i retime
 
 [Raport PDF](output/pdf/SA-losowy-start.pdf) · [Word](output/SA-losowy-start.docx) · [Wyniki CSV](research/plain) · [Plan doświadczeń](research/plain_design.py) · [Testy](tests/test_plain.py)
