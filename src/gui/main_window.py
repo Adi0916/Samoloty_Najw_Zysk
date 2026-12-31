@@ -6,6 +6,9 @@ from PyQt6.QtWebEngineWidgets import QWebEngineView
 from PyQt6.QtWidgets import (
     QFrame,
     QHBoxLayout,
+    QLabel,
+    QListWidget,
+    QMessageBox,
     QMainWindow,
     QPushButton,
     QSizePolicy,
@@ -14,6 +17,7 @@ from PyQt6.QtWidgets import (
 )
 
 from dane.sciezka import SCIEZKA
+from gui.sa_dialog import SNAPSHOT, ParametersDialog, Worker
 
 
 def find_airports_csv() -> Path:
@@ -231,6 +235,7 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("Flight Analytics - Path Map")
         self.resize(1280, 760)
         self.airports_by_code = load_airports_from_csv()
+        self.worker = self.dialog = self.sa_segments = None
 
         self._setup_ui()
 
@@ -255,16 +260,79 @@ class MainWindow(QMainWindow):
         right_layout.setContentsMargins(12, 12, 12, 12)
         right_layout.setSpacing(10)
 
-        # Przykładowe przyciski bez podpięć
-        for label in ["Przycisk 1", "Przycisk 2", "Przycisk 3"]:
-            btn = QPushButton(label)
-            btn.setMinimumHeight(38)
-            right_layout.addWidget(btn)
-
-        right_layout.addStretch()
+        self.sa_button = QPushButton("Wyżarzanie SA…")
+        self.sa_button.setMinimumHeight(38)
+        self.sa_button.clicked.connect(self.configure_sa)
+        right_layout.addWidget(self.sa_button)
+        self.info = QLabel("Wybierz bazę i parametry, aby obliczyć trasę.")
+        self.info.setWordWrap(True)
+        right_layout.addWidget(self.info)
+        self.legs = QListWidget()
+        self.legs.setStyleSheet("border: 0; font-size: 12px;")
+        right_layout.addWidget(self.legs, stretch=1)
         root_layout.addWidget(right_panel)
 
     def draw_path_from_csv(self):
-        segments = build_path_segments(SCIEZKA, self.airports_by_code)
+        segments = self.sa_segments
+        if segments is None:
+            segments = build_path_segments(SCIEZKA, self.airports_by_code)
         payload = json.dumps(segments, ensure_ascii=False)
         self.web_view.page().runJavaScript(f"renderFlights({payload});")
+
+    def configure_sa(self):
+        if self.dialog is None:
+            airports = load_airports_from_csv(SNAPSHOT)
+            if not airports:
+                QMessageBox.warning(self, "Brak sieci", str(SNAPSHOT))
+                return
+            self.dialog = ParametersDialog(self, airports)
+        if self.dialog.exec():
+            self.start_sa(self.dialog.req)
+
+    def start_sa(self, req):
+        self.sa_button.setEnabled(False)
+        self.legs.clear()
+        self.sa_segments = []
+        self.draw_path_from_csv()
+        self.info.setText(f"Obliczam trasę z {req.hub}…")
+        self.worker = Worker(self, req)
+        self.worker.ready.connect(self.show_sa)
+        self.worker.failed.connect(lambda msg: self.info.setText("Błąd SA. " + msg))
+        self.worker.finished.connect(self.finish_sa)
+        self.worker.start()
+
+    def finish_sa(self):
+        self.worker.deleteLater()
+        self.worker = None
+        self.sa_button.setEnabled(True)
+
+    def closeEvent(self, event):
+        if self.worker is not None:
+            event.ignore()
+            self.info.setText("Poczekaj na zakończenie obliczeń przed zamknięciem.")
+        else:
+            super().closeEvent(event)
+
+    def show_sa(self, data):
+        initial, result, legs = data
+        req = self.worker.req
+        codes = [req.hub] + [b for _, b, _, _ in legs]
+        self.sa_segments = build_path_segments(codes, load_airports_from_csv(SNAPSHOT))
+        self.draw_path_from_csv()
+
+        def money(x):
+            return f"{x / 100:,.2f} zł".replace(",", " ").replace(".", ",")
+
+        def stamp(t):
+            return f"D{1 + t // 96} {t // 4 % 24:02}:{t % 4 * 15:02}"
+
+        self.info.setText(
+            f"{req.hub}  ·  {req.n} lotnisk  ·  {req.days} dni\n"
+            f"{req.start}  ·  {req.cfg.steps} prób\n\n"
+            f"Zysk operacyjny SA\n{money(result.operating_profit_grosz)}\n\n"
+            f"Zysk na starcie\n{money(initial)}\n\n"
+            f"Przyjęte straty   {result.accepted_worse}\n"
+            f"Liczba lotów   {len(legs)}"
+        )
+        for i, (a, b, depart, land) in enumerate(legs, 1):
+            self.legs.addItem(f"{i}.  {a} → {b}\n{stamp(depart)} – {stamp(land)}\n")

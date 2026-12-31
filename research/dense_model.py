@@ -52,6 +52,26 @@ class Market(dict):
         return row
 
 
+class CompleteOutgoing(dict):
+    """Losowanie jak z posortowanej listy po wykluczeniu obu końców."""
+
+    def __init__(self, outgoing):
+        super().__init__((a, tuple(v)) for a, v in outgoing.items())
+        self.codes = tuple(outgoing)
+        self.index = {a: i for i, a in enumerate(self.codes)}
+
+    def draw_via(self, a, b, rng):
+        i, j = sorted((self.index[a], self.index[b]))
+        size = len(self) - 1 - int(i != j)
+        if not size:
+            return None
+        k = rng.randrange(size)
+        k += k >= i
+        if i != j and k >= j:
+            k += 1
+        return self.codes[k]
+
+
 def dense_problem(n, days, path=SNAPSHOT):
     """Dane w porządku ICAO gwarantują takie samo rozstrzyganie remisów jak outgoing."""
     if n not in SIZES or days not in (1, 7, 30):
@@ -106,7 +126,7 @@ def dense_problem(n, days, path=SNAPSHOT):
         airports,
         routes,
         Market(codes, profit, periods),
-        {a: tuple(v) for a, v in outgoing.items()},
+        CompleteOutgoing(outgoing),
         sum(activity.values()),
         p,
     ), travel
