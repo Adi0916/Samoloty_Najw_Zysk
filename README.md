@@ -8,13 +8,40 @@ Jeden samolot startuje z bazy (domyślnie `EPWA`), wykonuje loty między lotnisk
 * **heurystyka** (`search.py`) – lokalne przeszukiwanie z wieloma startami (`empty`, `farthest`, `profit_cost`, `profit_time`) i czterema operatorami sąsiedztwa (`shift`, `loop`, `detour`, `remove`).
 * **symulowane wyżarzanie** (`annealing.py`) – te same ruchy, trzy krzywe chłodzenia, opcjonalny stały mnożnik temperatury oraz zapis najlepszego planu.
 
+## Przycisk SA i wyniki bez window i retime
+
+Z głównego katalogu repozytorium uruchom `uv run --frozen src/samoloty_najw_zysk/__init__.py`. Kliknij **Wyżarzanie SA…**, wybierz sieć, bazę, plan początkowy i parametry, następnie **Oblicz trasę SA**. Mapa pokazuje najlepszy znaleziony harmonogram. Po prawej są zysk, liczba przyjętych strat i godziny lotów. D1 oznacza dzień pierwszy.
+
+[Okno parametrów](docs/sa-dlg.jpg) · [Przykładowy wynik na mapie](docs/sa-route.jpg) · [Raport PDF](output/pdf/SA-Synteza.pdf) · [Dane bez window i retime](research/classic)
+
+Zachowano mapę i boczny panel z `master`. Przycisk zastąpił trzy niepodłączone przyciski. [Okno główne](src/gui/main_window.py) obsługuje mapę i odbiera wynik. [Formularz i wątek obliczeń](src/gui/sa_dialog.py) korzystają z lokalnego [zbioru lotnisk](research/dense/airports.csv) i tego samego modelu, startów oraz [solvera SA](src/samoloty_najw_zysk/annealing.py) co badania. Uruchom z pełnego repozytorium. Obliczenia nie wymagają API. Podkład mapy pobiera Leaflet i kafelki OpenStreetMap przez internet.
+
+Przykład z raportu to EPWA, 200 × 7, `profit_time`, ziarno 60, 1200 prób, 10 prób na poziom, chłodzenie geometryczne od 10 000 do 100 zł, automatyczne α. Wagi `1 1 1 1 0 0 0` odpowiadają kolejno shift, loop, detour, remove, retime, replace, window. Wynik to 33 loty i 2 863 441,62 zł zysku operacyjnego. SA nie gwarantuje optimum. Do jego wyznaczenia służy DP.
+
+**Raport, strony 38–59**. Przykład GUI jest na stronie 38. Rozdziały 10–12 obejmują 49 590 uruchomień, w tym 45 000 w strojeniu, 2 970 w niezależnej weryfikacji przy 1 200 próbach oraz 1 620 w sprawdzeniu krótszych budżetów. Przy wyłączonych window i retime dodatkowo wydzielamy replace, który sam dobiera godziny przez lokalne DP. W badaniu głównym porównujemy cztery ruchy klasyczne. Warianty z replace pokazano oddzielnie przy analizie wag.
+
+Na 200 × 1 przy `random` dobór temperatury daje 10,00 p.p. przewagi nad LS10 i 10,02 p.p. nad kontrolą cold. Dla `profit_time` oba wyniki to 0,62 p.p. Na dłuższych horyzontach dla tych startów przy 1200 próbach prowadzi LS10. Dla 1000 × 30 i `random` przy 150 oraz 300 próbach bazowe SA wygrywa z LS10, ale przedziały względem cold obejmują zero. Sama wygrana z LS10 nie wystarcza do przypisania różnicy akceptacji strat.
+
+[Plan badania](research/classic_design.py) wykorzystuje [siatkę nastaw](research/plain_design.py). W podkatalogach [200x1](research/classic/200x1), [200x7](research/classic/200x7) i [1000x30](research/classic/1000x30) połącz `axes.csv`, `summary.csv` i `raw.csv` przez `stage`, `start` i `key`. Kolumny `initial` i `best` są w groszach. Pliki `pairs.csv` i `short-pairs.csv` podają przewagę SA w punktach procentowych optimum, przedziały 95% i liczby zwycięstw, remisów i porażek. `thermal` oznacza dobór parametrów temperatury przy równych wagach. `full` rozszerza listę kandydatów o inne wagi ruchów klasycznych.
+
+Pomiary można powtórzyć bez dostępu do OpenSky. Pliki robocze trafiają do `results/classic/tables`. Każdy proces utrzymuje osobny graf. Opcja `--refresh` ponawia również zapisane serie strojenia.
+
+```powershell
+uv run --frozen python -m research.classic_bench --jobs 1
+uv run --frozen python -m research.classic_summary
+uv run --frozen python -m research.classic_budget --jobs 1
+uv run --frozen python -m pytest -q
+```
+
+[Odtworzenie przebiegu](research/classic_trace.py) przez `uv run --frozen python -m research.classic_trace` wykorzystuje wybór zapisany w repozytorium i aktualizuje `research/classic/200x1/trace.csv`. Odtworzenie nie zwiększa liczby niezależnych prób. Generator raportu czyta CSV z `research/classic` oraz `research/networks`.
+
 ## Raport zbiorczy SA dla trzech sieci i pięciu startów
 
-[Raport PDF](output/pdf/SA-Synteza.pdf) · [Edytowalny Word](output/SA-Synteza.docx) · [Panel interaktywny](docs/Sieci-SA.html) · [59 wykresów i ilustracji PNG](output/SA-Synteza-wykresy.zip) · [Wyniki CSV](research/networks) · [Testy zgodności](tests/test_networks.py)
+[Raport PDF](output/pdf/SA-Synteza.pdf) · [Edytowalny Word](output/SA-Synteza.docx) · [Panel interaktywny](docs/Sieci-SA.html) · [94 wykresy i ilustracji PNG](output/SA-Synteza-wykresy.zip) · [Wyniki CSV](research/networks) · [Testy zgodności](tests/test_networks.py)
 
 Pobierz plik `Sieci-SA.html` i otwórz go w przeglądarce. Panel działa offline. Wybierz start, parametr, miarę i punkt serii. Mniejsza luka do optimum DP oznacza lepszy wynik.
 
-W każdej z trzech pełnych sieci **200 × 1, 200 × 7 i 1000 × 30** (lotniska × dni) wykonano ten sam zestaw 15 360 prób. Dodatkowe 540 prób obejmuje dziewięć pozostałych kombinacji rozmiaru i horyzontu. Łącznie to **46 620 uruchomień**. Są to instancje obliczeniowe o pełnej siatce połączeń. Dane wejściowe i reguły budowy grafu opisują [generator](research/dense_model.py) i rozdział 3 raportu.
+W każdej z trzech pełnych sieci **200 × 1, 200 × 7 i 1000 × 30** (lotniska × dni) wykonano ten sam zestaw 15 360 prób. Dodatkowe 540 prób obejmuje dziewięć pozostałych kombinacji rozmiaru i horyzontu. W rozdziałach 3–8 to **46 620 uruchomień**. Są to instancje obliczeniowe o pełnej siatce połączeń. Dane wejściowe i reguły budowy grafu opisują [generator](research/dense_model.py) i rozdział 3 raportu.
 
 * **Strony 1–8** omawiają [algorytm SA](src/samoloty_najw_zysk/annealing.py), [ruchy klasyczne](src/samoloty_najw_zysk/moves.py), [lokalne DP](src/samoloty_najw_zysk/neighborhoods.py) i [wagi](src/samoloty_najw_zysk/weights.py). Punktem odniesienia jest W50 (`base`) z wagami `1 1 1 1 1 1 6`. Nazwa dotyczy ustawień algorytmu. Każdy start ma własny wynik W50.
 * **Strony 9–23** pokazują pięć startów, skalę problemu i wpływ T₀, p₀, Tₖ, α, długości poziomu, krzywej chłodzenia oraz budżetu na jakość i czas. Start [random](research/random_profile.py) to losowy spójny plan. Dla niego i `profit_time` wykonano też przekroje wbudowanych trybów smart i window.
@@ -52,7 +79,7 @@ uv run --frozen --with python-docx --with pillow python docs/raport_synteza.py
 
 Na stronie 1 znajdziesz porównanie SA i LS10 na 12 pełnych grafach. Strony 2–3 wyjaśniają rolę akceptacji pogorszeń. Strony 4–10 pokazują wykresy temperatur, prawdopodobieństwa, mnożnika chłodzenia, budżetu i czasu. Strony 11–14 dotyczą ruchów, wag oraz wrażliwości, a strony 15–16 pokazują sprawdzenie na nowych planach i wnioski.
 
-W tej serii **bazowe SA** startuje z [losowego spójnego planu](research/random_profile.py). Losowanie kierunku i oczekiwania nie odczytuje zysków. Ustawienia to 1 200 prób, 10 prób na poziom, chłodzenie geometryczne z 10 000 do 100 zł i wagi `1 1 1 1 0 0 0`. Dodatkowy ruch `replace` z lokalnym doborem godzin występuje jedynie w badaniu operatorów. Badanie korzysta z osobnych wywołań solverów. GUI i jego domyślne ustawienia pozostają bez zmian.
+W tej serii **bazowe SA** startuje z [losowego spójnego planu](research/random_profile.py). Losowanie kierunku i oczekiwania nie odczytuje zysków. Ustawienia to 1 200 prób, 10 prób na poziom, chłodzenie geometryczne z 10 000 do 100 zł i wagi `1 1 1 1 0 0 0`. Dodatkowy ruch `replace` z lokalnym doborem godzin występuje jedynie w badaniu operatorów. Badanie korzysta z osobnych wywołań solverów.
 
 Każda grupa ma 30 startów. Numer profilu i mieści się w przedziale 0–29.
 
@@ -139,7 +166,7 @@ uv run --frozen --with numpy==2.5.5 python -m research.move_acceptance
 uv run --frozen --with numpy==2.5.5 python -m research.move_acceptance --random-start
 ```
 
-Wyniki trafiają do `results/moves`, a dane porównawcze znajdują się w `research/moves`. W każdej z sześciu instancji `move_random` buduje 30 losowych, ciągłych harmonogramów od EPWA do EPWA. Plik `starts.csv` zawiera ich odcinki. Wszystkie metody dostają wspólny plan dla danego ziarna. Profil losowy jest częścią eksperymentu. Standardowe starty aplikacji i GUI pozostają bez zmian.
+Wyniki trafiają do `results/moves`, a dane porównawcze znajdują się w `research/moves`. W każdej z sześciu instancji `move_random` buduje 30 losowych, ciągłych harmonogramów od EPWA do EPWA. Plik `starts.csv` zawiera ich odcinki. Wszystkie metody dostają wspólny plan dla danego ziarna. Profil losowy jest częścią eksperymentu.
 
 ## Wersja lokalna z wyżarzaniem
 
@@ -156,7 +183,7 @@ uv run --frozen --with numpy==2.5.5 python -m research.check_dense
 
 Wyniki nowych uruchomień znajdziesz w `results/dense`. Plik `research/dense/summary.csv` zawiera oryginalne pomiary dla 1200 prób. W `research/dense/extra` znajdziesz dodatkowe 4800 prób na przebieg dla miesiąca na 1000 lotniskach. Sieć obejmuje wszystkie kierunki mieszczące się w zasięgu, bez wymogu obserwacji rejsu na każdej trasie.
 
-Gałąź `codex/master-sa` bazuje na `670afa5`. Zachowuje model cen i popytu z mastera, GUI oraz format eksportu. SA uruchamia się z terminala. Wydania z GitHuba opisane niżej dotyczą projektu bazowego.
+Gałąź `codex/master-sa` bazuje na `670afa5`. Zachowuje model cen i popytu z mastera oraz format eksportu. Na gałęzi `anneling_numeric_tests` SA można uruchomić również przyciskiem w GUI. Wydania z GitHuba opisane niżej dotyczą projektu bazowego.
 
 ### Przykład bez pobierania danych z API
 
@@ -226,6 +253,7 @@ Samoloty_Najw_Zysk/
 │   │   ├── database.py        # Połączenie z SQLite i schemat tabel
 │   │   └── queries.py         # Eksport lotnisk z bazy do lotniska.csv
 │   ├── gui/
+│   │   ├── sa_dialog.py       # Parametry i obliczenia SA w tle
 │   │   └── main_window.py     # Interfejs graficzny aplikacji (GUI, mapa Leaflet)
 │   └── samoloty_najw_zysk/
 │       ├── __init__.py        # Główny punkt startowy programu (main, GUI)
