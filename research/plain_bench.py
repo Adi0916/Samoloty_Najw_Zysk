@@ -16,7 +16,7 @@ from .sa_analysis import read
 from .sa_study import write_csv
 
 
-def run_trial(p, start, seed, trial, dp, initial):
+def run_trial(p, start, seed, trial, dp, initial, start_name="random"):
     cfg = trial.config
     clock = perf_counter()
     tick = process_time()
@@ -25,7 +25,7 @@ def run_trial(p, start, seed, trial, dp, initial):
         result = improve(
             p,
             start,
-            "random",
+            start_name,
             cfg.steps // group,
             group,
             random.Random(seed),
