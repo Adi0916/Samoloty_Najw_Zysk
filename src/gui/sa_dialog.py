@@ -71,6 +71,30 @@ def solve(req):
     return initial, result, legs
 
 
+def solve_exact_reference(req):
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from research.dense_model import dense_problem, solve_dense, verify
+
+    p, travel = dense_problem(req.n, req.days)
+    if req.hub not in p.airports:
+        raise ValueError("Baza poza wybraną siecią.")
+    p = replace(p, hub=req.hub)
+    result = solve_dense(p, travel)
+    verify(p, result.schedule, result.operating_profit_grosz)
+    legs = [
+        (
+            flight.origin,
+            flight.destination,
+            flight.departure_slot,
+            flight.departure_slot
+            + p.routes[flight.origin, flight.destination].duration_slots,
+        )
+        for flight in result.schedule.flights
+    ]
+    return result, legs
+
+
 class Worker(QThread):
     ready = pyqtSignal(object)
     failed = pyqtSignal(str)
@@ -82,6 +106,21 @@ class Worker(QThread):
     def run(self):
         try:
             self.ready.emit(solve(self.req))
+        except Exception as exc:  # noqa: BLE001 - błędy wątku przekazujemy do okna
+            self.failed.emit(str(exc))
+
+
+class ExactWorker(QThread):
+    ready = pyqtSignal(object)
+    failed = pyqtSignal(str)
+
+    def __init__(self, parent, req):
+        super().__init__(parent)
+        self.req = req
+
+    def run(self):
+        try:
+            self.ready.emit(solve_exact_reference(self.req))
         except Exception as exc:  # noqa: BLE001 - błędy wątku przekazujemy do okna
             self.failed.emit(str(exc))
 

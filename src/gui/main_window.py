@@ -17,7 +17,14 @@ from PyQt6.QtWidgets import (
 )
 
 from dane.sciezka import SCIEZKA
-from gui.sa_dialog import SNAPSHOT, ParametersDialog, Worker
+from gui.sa_dialog import (
+    SNAPSHOT,
+    ExactWorker,
+    ParametersDialog,
+    Request,
+    Worker,
+)
+from samoloty_najw_zysk.annealing import SAConfig
 
 
 def find_airports_csv() -> Path:
@@ -260,7 +267,8 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("Flight Analytics - Path Map")
         self.resize(1280, 760)
         self.airports_by_code = load_airports_from_csv()
-        self.worker = self.dialog = self.sa_segments = None
+        self.worker = self.dialog = self.sa_segments = self.req = None
+        self.sa_profit_grosz = self.dp_profit_grosz = None
 
         self._setup_ui()
 
@@ -289,6 +297,13 @@ class MainWindow(QMainWindow):
         self.sa_button.setMinimumHeight(38)
         self.sa_button.clicked.connect(self.configure_sa)
         right_layout.addWidget(self.sa_button)
+        self.dp_button = QPushButton("Dokładne DP")
+        self.dp_button.setMinimumHeight(38)
+        self.dp_button.setToolTip(
+            "Oblicz dokładne optimum dla porównania z wynikiem SA."
+        )
+        self.dp_button.clicked.connect(self.start_exact)
+        right_layout.addWidget(self.dp_button)
         self.info = QLabel("Wybierz bazę i parametry, aby obliczyć trasę.")
         self.info.setWordWrap(True)
         right_layout.addWidget(self.info)
@@ -320,7 +335,11 @@ class MainWindow(QMainWindow):
             self.start_sa(self.dialog.req)
 
     def start_sa(self, req):
+        self.req = req
+        self.sa_profit_grosz = None
+        self.dp_profit_grosz = None
         self.sa_button.setEnabled(False)
+        self.dp_button.setEnabled(False)
         self.legs.clear()
         self.sa_segments = []
         self.draw_path_from_csv()
@@ -328,13 +347,29 @@ class MainWindow(QMainWindow):
         self.worker = Worker(self, req)
         self.worker.ready.connect(self.show_sa)
         self.worker.failed.connect(lambda msg: self.info.setText("Błąd SA. " + msg))
-        self.worker.finished.connect(self.finish_sa)
+        self.worker.finished.connect(self.finish_worker)
         self.worker.start()
 
-    def finish_sa(self):
+    def start_exact(self):
+        req = self.req or Request(200, 7, "EPWA", "profit_time", 60, SAConfig())
+        self.dp_profit_grosz = None
+        self.sa_button.setEnabled(False)
+        self.dp_button.setEnabled(False)
+        self.legs.clear()
+        self.sa_segments = []
+        self.draw_path_from_csv()
+        self.info.setText(f"Obliczam dokładne optimum DP dla {req.hub}…")
+        self.worker = ExactWorker(self, req)
+        self.worker.ready.connect(self.show_exact)
+        self.worker.failed.connect(lambda msg: self.info.setText("Błąd DP. " + msg))
+        self.worker.finished.connect(self.finish_worker)
+        self.worker.start()
+
+    def finish_worker(self):
         self.worker.deleteLater()
         self.worker = None
         self.sa_button.setEnabled(True)
+        self.dp_button.setEnabled(True)
 
     def closeEvent(self, event):
         if self.worker is not None:
@@ -346,6 +381,7 @@ class MainWindow(QMainWindow):
     def show_sa(self, data):
         initial, result, legs = data
         req = self.worker.req
+        self.sa_profit_grosz = result.operating_profit_grosz
         codes = [req.hub] + [b for _, b, _, _ in legs]
         self.sa_segments = build_path_segments(codes, load_airports_from_csv(SNAPSHOT))
         self.draw_path_from_csv()
@@ -363,6 +399,42 @@ class MainWindow(QMainWindow):
             f"Zysk na starcie\n{money(initial)}\n\n"
             f"Przyjęte straty   {result.accepted_worse}\n"
             f"Liczba lotów   {len(legs)}"
+            + self._dp_comparison(money)
         )
         for i, (a, b, depart, land) in enumerate(legs, 1):
             self.legs.addItem(f"{i}.  {a} → {b}\n{stamp(depart)} – {stamp(land)}\n")
+
+    def show_exact(self, data):
+        result, legs = data
+        req = self.worker.req
+        self.dp_profit_grosz = result.operating_profit_grosz
+        codes = [req.hub] + [b for _, b, _, _ in legs]
+        self.sa_segments = build_path_segments(codes, load_airports_from_csv(SNAPSHOT))
+        self.draw_path_from_csv()
+
+        def money(x):
+            return f"{x / 100:,.2f} zł".replace(",", " ").replace(".", ",")
+
+        def stamp(t):
+            return f"D{1 + t // 96} {t // 4 % 24:02}:{t % 4 * 15:02}"
+
+        self.info.setText(
+            f"{req.hub}  ·  {req.n} lotnisk  ·  {req.days} dni\n\n"
+            f"Dokładne optimum DP\n{money(result.operating_profit_grosz)}\n\n"
+            f"Liczba lotów   {len(legs)}"
+            + self._dp_comparison(money)
+        )
+        for i, (a, b, depart, land) in enumerate(legs, 1):
+            self.legs.addItem(f"{i}.  {a} → {b}\n{stamp(depart)} – {stamp(land)}\n")
+
+    def _dp_comparison(self, money):
+        if self.sa_profit_grosz is None or self.dp_profit_grosz is None:
+            return ""
+        gap = self.dp_profit_grosz - self.sa_profit_grosz
+        percentage = (
+            100 * gap / self.dp_profit_grosz if self.dp_profit_grosz else 0
+        )
+        return (
+            f"\n\nLuka SA do optimum DP\n{money(gap)} "
+            f"({percentage:.2f}%)"
+        )

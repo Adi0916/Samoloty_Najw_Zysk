@@ -9,10 +9,11 @@ from unittest.mock import Mock
 import pytest
 
 from gui.main_window import MAP_HTML, MainWindow
-from gui.sa_dialog import Request, solve
+from gui.sa_dialog import Request, solve, solve_exact_reference
 from research.dense_model import dense_problem
 from research.sa_grid import FOUR
 from samoloty_najw_zysk.annealing import SAConfig, anneal
+from samoloty_najw_zysk.exact import solve_exact
 from samoloty_najw_zysk.models import FlightSchedule
 from samoloty_najw_zysk.moves import apply_operator
 
@@ -39,6 +40,34 @@ def test_gui_uses_selected_hub():
         Request(200, 1, "EPKK", "profit_time", 60, SAConfig(steps=50, weights=FOUR))
     )
     assert legs[0][0] == legs[-1][1] == "EPKK"
+
+
+def test_gui_exact_dp_matches_reference_solver():
+    req = Request(100, 1, "EPWA", "profit_time", 60, SAConfig())
+    exact, legs = solve_exact_reference(req)
+    problem, _ = dense_problem(req.n, req.days)
+    problem = replace(problem, hub=req.hub)
+    expected = solve_exact(problem)
+
+    assert exact.operating_profit_grosz == expected.operating_profit_grosz
+    assert legs == [
+        (
+            flight.origin,
+            flight.destination,
+            flight.departure_slot,
+            flight.departure_slot
+            + problem.routes[flight.origin, flight.destination].duration_slots,
+        )
+        for flight in exact.schedule.flights
+    ]
+
+
+def test_gui_reports_sa_gap_to_exact_optimum():
+    window = SimpleNamespace(sa_profit_grosz=8000, dp_profit_grosz=10000)
+
+    comparison = MainWindow._dp_comparison(window, lambda amount: f"{amount} grosz")
+
+    assert comparison == "\n\nLuka SA do optimum DP\n2000 grosz (20.00%)"
 
 
 def test_dense_choice_identical_to_filtered_routes():
