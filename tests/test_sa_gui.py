@@ -70,6 +70,34 @@ def test_gui_reports_sa_gap_to_exact_optimum():
     assert comparison == "\n\nLuka SA do optimum DP\n2000 grosz (20.00%)"
 
 
+def test_gui_clear_resets_results_and_configuration():
+    page = Mock()
+    window = SimpleNamespace(
+        worker=None,
+        dialog=object(),
+        req=object(),
+        sa_profit_grosz=8000,
+        dp_profit_grosz=10000,
+        sa_segments=[{"from_code": "EPWA", "to_code": "EPKK"}],
+        legs=SimpleNamespace(clear=Mock()),
+        info=SimpleNamespace(setText=Mock()),
+        web_view=SimpleNamespace(page=Mock(return_value=page)),
+    )
+
+    MainWindow.clear_results(window)
+
+    assert window.dialog is None
+    assert window.req is None
+    assert window.sa_profit_grosz is None
+    assert window.dp_profit_grosz is None
+    assert window.sa_segments == []
+    window.legs.clear.assert_called_once_with()
+    window.info.setText.assert_called_once_with(
+        "Wyczyszczono. Możesz wprowadzić nowe parametry SA."
+    )
+    page.runJavaScript.assert_called_once_with("resetMap();")
+
+
 def test_dense_choice_identical_to_filtered_routes():
     p, _ = dense_problem(100, 1)
     ordinary = replace(p, outgoing=dict(p.outgoing))

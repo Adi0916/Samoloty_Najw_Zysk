@@ -16,7 +16,7 @@ Z głównego katalogu repozytorium uruchom `uv run --frozen src/samoloty_najw_zy
 
 Zachowano mapę i boczny panel z `master`. Przycisk zastąpił trzy niepodłączone przyciski. [Okno główne](src/gui/main_window.py) obsługuje mapę i odbiera wynik. [Formularz i wątek obliczeń](src/gui/sa_dialog.py) korzystają z lokalnego [zbioru lotnisk](research/dense/airports.csv) i tego samego modelu, startów oraz [solvera SA](src/samoloty_najw_zysk/annealing.py) co badania. Uruchom z pełnego repozytorium. Obliczenia nie wymagają API. Podkład mapy pobiera Leaflet i kafelki OpenStreetMap przez internet.
 
-Przycisk **Dokładne DP** pod przyciskiem SA oblicza optimum dla tej samej sieci i bazy co ostatni uruchomiony SA (domyślnie EPWA, 200 × 7). Mapa pokazuje trasę optymalną, a panel wyników podaje lukę SA do optimum DP.
+Przycisk **Dokładne DP** pod przyciskiem SA oblicza optimum dla tej samej sieci i bazy co ostatni uruchomiony SA (domyślnie EPWA, 200 × 7). Mapa pokazuje trasę optymalną, a panel wyników podaje lukę SA do optimum DP. **Wyczyść** usuwa trasę z mapy i wyniki, resetuje wybraną konfigurację i pozwala rozpocząć nowy bieg SA.
 
 Przykład z raportu to EPWA, 200 × 7, `profit_time`, ziarno 60, 1200 prób, 10 prób na poziom, chłodzenie geometryczne od 10 000 do 100 zł, automatyczne α. Wagi `1 1 1 1 0 0 0` odpowiadają kolejno shift, loop, detour, remove, retime, replace, window. Wynik to 33 loty i 2 863 441,62 zł zysku operacyjnego. SA nie gwarantuje optimum. Do jego wyznaczenia służy DP.
 

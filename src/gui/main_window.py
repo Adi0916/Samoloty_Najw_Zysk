@@ -236,6 +236,11 @@ MAP_HTML = """
     }
   }
 
+  function resetMap() {
+    renderFlights([]);
+    map.setView([25, 10], 2);
+  }
+
   function highlightFlight(index) {
     selectedFlightIndex = Number(index);
     flightLines.forEach((line, idx) => {
@@ -304,6 +309,13 @@ class MainWindow(QMainWindow):
         )
         self.dp_button.clicked.connect(self.start_exact)
         right_layout.addWidget(self.dp_button)
+        self.clear_button = QPushButton("Wyczyść")
+        self.clear_button.setMinimumHeight(38)
+        self.clear_button.setToolTip(
+            "Usuń wyniki i wybraną konfigurację, aby rozpocząć nowy bieg SA."
+        )
+        self.clear_button.clicked.connect(self.clear_results)
+        right_layout.addWidget(self.clear_button)
         self.info = QLabel("Wybierz bazę i parametry, aby obliczyć trasę.")
         self.info.setWordWrap(True)
         right_layout.addWidget(self.info)
@@ -340,6 +352,7 @@ class MainWindow(QMainWindow):
         self.dp_profit_grosz = None
         self.sa_button.setEnabled(False)
         self.dp_button.setEnabled(False)
+        self.clear_button.setEnabled(False)
         self.legs.clear()
         self.sa_segments = []
         self.draw_path_from_csv()
@@ -355,6 +368,7 @@ class MainWindow(QMainWindow):
         self.dp_profit_grosz = None
         self.sa_button.setEnabled(False)
         self.dp_button.setEnabled(False)
+        self.clear_button.setEnabled(False)
         self.legs.clear()
         self.sa_segments = []
         self.draw_path_from_csv()
@@ -370,6 +384,19 @@ class MainWindow(QMainWindow):
         self.worker = None
         self.sa_button.setEnabled(True)
         self.dp_button.setEnabled(True)
+        self.clear_button.setEnabled(True)
+
+    def clear_results(self):
+        if self.worker is not None:
+            return
+        self.dialog = None
+        self.req = None
+        self.sa_profit_grosz = None
+        self.dp_profit_grosz = None
+        self.sa_segments = []
+        self.legs.clear()
+        self.info.setText("Wyczyszczono. Możesz wprowadzić nowe parametry SA.")
+        self.web_view.page().runJavaScript("resetMap();")
 
     def closeEvent(self, event):
         if self.worker is not None:
