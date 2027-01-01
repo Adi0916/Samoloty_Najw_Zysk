@@ -3,9 +3,12 @@
 import itertools
 import random
 from dataclasses import replace
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
+from gui.main_window import MAP_HTML, MainWindow
 from gui.sa_dialog import Request, solve
 from research.dense_model import dense_problem
 from research.sa_grid import FOUR
@@ -54,3 +57,16 @@ def test_dense_choice_identical_to_filtered_routes():
     assert anneal(p, plan, cfg, 60, record=True) == anneal(
         ordinary, plan, cfg, 60, record=True
     )
+
+
+def test_clicked_leg_calls_route_highlight():
+    page = Mock()
+    web_view = SimpleNamespace(page=Mock(return_value=page))
+    legs = SimpleNamespace(row=Mock(return_value=3))
+    window = SimpleNamespace(web_view=web_view, legs=legs)
+
+    MainWindow.highlight_leg(window, object())
+
+    page.runJavaScript.assert_called_once_with("highlightFlight(3);")
+    assert "weight: 8" in MAP_HTML
+    assert "dashArray: null" in MAP_HTML

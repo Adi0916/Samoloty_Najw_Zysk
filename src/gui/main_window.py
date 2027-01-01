@@ -130,6 +130,8 @@ MAP_HTML = """
   }).addTo(map);
 
   const flightLayer = L.layerGroup().addTo(map);
+  const flightLines = [];
+  let selectedFlightIndex = -1;
 
   const ROUTE_COLORS = [
     '#1e88e5', '#2e7d32', '#e53935', '#8e24aa',
@@ -164,6 +166,8 @@ MAP_HTML = """
 
   function renderFlights(flights) {
     flightLayer.clearLayers();
+    flightLines.length = 0;
+    selectedFlightIndex = -1;
     let prevColor = null;
     const bounds = [];
 
@@ -192,6 +196,7 @@ MAP_HTML = """
         opacity: 0.9,
         dashArray: '8, 8'
       }).addTo(flightLayer);
+      flightLines.push(dashedLine);
       dashedLine.bindPopup(popupHtml);
 
       const pinIcon = createPinIcon(color);
@@ -222,6 +227,26 @@ MAP_HTML = """
     if (bounds.length > 0) {
       map.fitBounds(bounds, { padding: [35, 35] });
     }
+  }
+
+  function highlightFlight(index) {
+    selectedFlightIndex = Number(index);
+    flightLines.forEach((line, idx) => {
+      if (idx === selectedFlightIndex) {
+        line.setStyle({
+          weight: 8,
+          opacity: 1,
+          dashArray: null
+        });
+        line.bringToFront();
+      } else {
+        line.setStyle({
+          weight: 2.5,
+          opacity: 0.9,
+          dashArray: '8, 8'
+        });
+      }
+    });
   }
 </script>
 </body>
@@ -269,8 +294,13 @@ class MainWindow(QMainWindow):
         right_layout.addWidget(self.info)
         self.legs = QListWidget()
         self.legs.setStyleSheet("border: 0; font-size: 12px;")
+        self.legs.itemClicked.connect(self.highlight_leg)
         right_layout.addWidget(self.legs, stretch=1)
         root_layout.addWidget(right_panel)
+
+    def highlight_leg(self, item):
+        index = self.legs.row(item)
+        self.web_view.page().runJavaScript(f"highlightFlight({index});")
 
     def draw_path_from_csv(self):
         segments = self.sa_segments
