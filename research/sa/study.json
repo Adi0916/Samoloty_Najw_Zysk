@@ -1,0 +1,49 @@
+{
+  "python": "3.14.11",
+  "platform": "Windows",
+  "repeats": 30,
+  "selected": "initial_pln=500",
+  "selected_start": "profit_time",
+  "selected_config": {
+    "steps": 1200,
+    "initial_pln": 500,
+    "final_pln": 100,
+    "cooling": "geometric",
+    "per_level": 10,
+    "alpha": null
+  },
+  "cases": [
+    {
+      "n": 5,
+      "days": 7,
+      "routes": 20,
+      "states": 27,
+      "build_ms": 61.9199,
+      "first_seed": 0
+    },
+    {
+      "n": 3,
+      "days": 1,
+      "routes": 6,
+      "states": 16,
+      "build_ms": 33.9176,
+      "first_seed": 30
+    },
+    {
+      "n": 10,
+      "days": 30,
+      "routes": 90,
+      "states": 46,
+      "build_ms": 247.6061,
+      "first_seed": 30
+    },
+    {
+      "n": 100,
+      "days": 1,
+      "routes": 9900,
+      "states": 140,
+      "build_ms": 1045.3554,
+      "first_seed": 30
+    }
+  ]
+}

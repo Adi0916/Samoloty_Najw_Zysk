@@ -1,0 +1,6 @@
+﻿start,key,thermal,fit_gap,thermal_gap,candidates,thermal_candidates
+profit_time,single.window,initial_pln.100,3.6122418828340748,4.331688970162552,62,37
+random,single.window,initial_pln.200000,7.257714850971853,9.993848238984413,62,37
+profit_cost,single.window,final_pln.10,8.79247255270118,11.04075283695033,62,37
+farthest,share200000.90,initial_pln.50000,7.104959595744464,8.79555993292065,62,37
+empty,share200000.90,p0.99,9.897588338476336,11.267264922506417,68,37

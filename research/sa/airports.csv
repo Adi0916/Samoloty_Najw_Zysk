@@ -1,0 +1,101 @@
+icao_code,airport_name,type,latitude,longitude,ground_count
+EPWA,Warsaw Chopin Airport,large_airport,52.170906,20.973289,3
+EPKK,John Paul II Kraków-Balice International Airport,large_airport,50.075491,19.793744,0
+EGLL,London Heathrow Airport,large_airport,51.469603,-0.453566,13
+EDDF,Frankfurt Airport,large_airport,50.048952,8.573678,6
+EHAM,Amsterdam Airport Schiphol,large_airport,52.309069,4.763385,5
+LFPG,Paris-Charles De Gaulle Airport,large_airport,49.003196,2.567023,0
+LIRF,Leonardo da Vinci-Fiumicino Airport,large_airport,41.794594,12.250346,0
+LEMD,Madrid-Barajas Airport,large_airport,40.49027,-3.564479,3
+LOWW,Vienna International Airport,large_airport,48.11972,16.563583,11
+EKCH,Copenhagen Airport,large_airport,55.629053,12.647601,5
+DAAG,Houari Boumediene Airport,large_airport,36.697892,3.207136,0
+DTTA,Tunis-Carthage International Airport,large_airport,36.847621,10.21709,0
+EBBR,Brussels Airport,large_airport,50.89717,4.483602,2
+EBCI,Brussels South Charleroi Airport,large_airport,50.456697,4.451703,0
+EDDB,Berlin Brandenburg Airport,large_airport,52.364441,13.509853,2
+EDDC,Dresden International Airport,large_airport,51.124333,13.766082,0
+EDDH,Hamburg Airport,large_airport,53.631279,10.006414,5
+EDDK,Cologne Bonn Airport,large_airport,50.878363,7.122224,0
+EDDL,Dusseldorf International Airport,large_airport,51.278327,6.76558,1
+EDDM,Munich International Airport,large_airport,48.353005,11.790143,1
+EDDN,Nuremberg Airport,large_airport,49.494168,11.077062,0
+EDDP,Leipzig/Halle Airport,large_airport,51.420262,12.221202,0
+EDDS,Stuttgart Airport,large_airport,48.690732,9.193624,2
+EDDT,Berlin Tegel Airport,large_airport,52.5597,13.2877,0
+EDDV,Hannover Airport,large_airport,52.459254,9.694766,0
+EDDW,Bremen Airport,large_airport,53.052971,8.785352,0
+EDFH,Frankfurt - Hahn Airport,large_airport,49.948333,7.264167,0
+EETN,Tallinn Airport,large_airport,59.416622,24.798703,0
+EGAA,Belfast International Airport,large_airport,54.662397,-6.217616,0
+EGAC,George Best Belfast City Airport,large_airport,54.61452,-5.870215,0
+EGBB,Birmingham Airport,large_airport,52.452518,-1.733256,1
+EGCC,Manchester Airport,large_airport,53.362908,-2.273354,5
+EGCN,Doncaster Sheffield Airport,large_airport,53.47472,-1.00444,0
+EGGD,Bristol Airport,large_airport,51.386756,-2.710659,2
+EGGP,Liverpool John Lennon Airport,large_airport,53.337616,-2.854905,1
+EGGW,London Luton Airport,large_airport,51.879768,-0.376232,0
+EGKK,London Gatwick Airport,large_airport,51.150836,-0.177416,11
+EGLC,London City Airport,large_airport,51.50438,0.049365,0
+EGNM,Leeds Bradford Airport,large_airport,53.869339,-1.659985,0
+EGNT,Newcastle International Airport,large_airport,55.037062,-1.710629,1
+EGNX,East Midlands Airport,large_airport,52.825872,-1.330595,1
+EGPD,Aberdeen International Airport,large_airport,57.200253,-2.204186,0
+EGPF,Glasgow Airport,large_airport,55.864213,-4.431782,0
+EGPH,Edinburgh Airport,large_airport,55.948143,-3.364177,0
+EGSS,London Stansted Airport,large_airport,51.889267,0.262703,0
+EHEH,Eindhoven Airport,large_airport,51.457953,5.391795,0
+EHRD,Rotterdam The Hague Airport,large_airport,51.948949,4.433606,1
+EIDW,Dublin International Airport,large_airport,53.42728,-6.24357,9
+EINN,Shannon Airport,large_airport,52.69248,-8.92039,0
+EKBI,Billund Airport,large_airport,55.747382,9.147874,0
+EKYT,Aalborg Airport,large_airport,57.086551,9.872241,0
+ELLX,Luxembourg Airport,large_airport,49.631113,6.209539,0
+ENCN,Kristiansand Airport,large_airport,58.202549,8.073732,1
+ENTO,Torp Sandefjord Airport,large_airport,59.178087,10.251807,0
+ENZV,Stavanger Airport Sola,large_airport,58.882149,5.629197,1
+EPGD,Gdansk Lech Walesa Airport,large_airport,54.380979,18.468654,0
+EPKT,Katowice Airport,large_airport,50.470833,19.074029,0
+EPPO,Poznan–Lawica Airport,large_airport,52.414327,16.828845,1
+EPWR,Wroclaw Airport,large_airport,51.104822,16.899403,0
+ESGG,Goteborg Landvetter Airport,large_airport,57.666643,12.294878,0
+ESMS,Malmo Airport,large_airport,55.538759,13.363727,0
+ESSA,Stockholm Arlanda Airport,large_airport,59.649818,17.930364,0
+ESSB,Bromma Stockholm Airport,large_airport,59.35566,17.946079,0
+EVRA,Riga International Airport,large_airport,56.92208,23.979806,0
+EYVI,Vilnius International Airport,large_airport,54.643079,25.279605,1
+LBBG,Bourgas Airport,large_airport,42.56745,27.515544,0
+LBSF,Sofia International Airport,large_airport,42.688342,23.414431,0
+LBWN,Varna Airport,large_airport,43.237258,27.829096,0
+LDZA,Zagreb International Airport,large_airport,45.733242,16.061519,0
+LEAL,Alicante-Elche Airport,large_airport,38.287098,-0.557381,0
+LEBB,Bilbao Airport,large_airport,43.305535,-2.905808,0
+LEBL,Josep Tarradellas Barcelona-El Prat Airport,large_airport,41.303027,2.07593,9
+LEIB,Ibiza Airport,large_airport,38.876595,1.367803,0
+LEMG,Malaga Airport,large_airport,36.675181,-4.489616,0
+LEMH,Menorca Airport,large_airport,39.86503,4.224099,0
+LEPA,Palma de Mallorca Airport,large_airport,39.547654,2.730388,0
+LEST,Santiago De Compostela Airport,large_airport,42.897317,-8.420327,0
+LEVC,Valencia Airport,large_airport,39.491792,-0.473475,1
+LEZL,Seville Airport,large_airport,37.423476,-5.900136,0
+LFBD,Bordeaux Airport,large_airport,44.83102,-0.70217,1
+LFBO,Toulouse-Blagnac Airport,large_airport,43.630071,1.374321,8
+LFLL,Lyon Saint-Exupery Airport,large_airport,45.721426,5.080334,3
+LFML,Marseille Provence Airport,large_airport,43.44178,5.222137,1
+LFMN,Nice Cote D'Azur Airport,large_airport,43.660488,7.205232,1
+LFMT,Montpellier Mediterranee Airport,large_airport,43.57843,3.959174,0
+LFOB,Paris Beauvais Airport,large_airport,49.459488,2.110815,0
+LFPO,Paris Orly Airport,large_airport,48.728283,2.3597,8
+LFQQ,Lille Airport,large_airport,50.572047,3.106067,0
+LFRS,Nantes Atlantique Airport,large_airport,47.157623,-1.601402,0
+LFST,Strasbourg Airport,large_airport,48.544877,7.627674,0
+LGAV,Athens International Airport,large_airport,37.93635,23.946486,5
+LGTS,Thessaloniki Airport Makedonia,large_airport,40.520833,22.972222,0
+LHBP,Budapest Airport,large_airport,47.433037,19.261621,3
+LIBD,Bari International Airport-Karol Wojtyla,large_airport,41.133881,16.76391,0
+LIBR,Brindisi - Salento Airport,large_airport,40.657995,17.939053,0
+LICC,Catania-Fontanarossa Airport,large_airport,37.470663,15.065877,0
+LICJ,Palermo-Punta Raisi Airport,large_airport,38.186525,13.104779,0
+LIMC,Milano Malpensa Airport,large_airport,45.627405,8.71237,3
+LIME,Orio al Serio International Airport,large_airport,45.665315,9.698713,0
+LIMF,Turin Airport,large_airport,45.191455,7.643049,2

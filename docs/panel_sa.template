@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BO2 • Badanie wyżarzania</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153245;background:#f2f6f7;font:16px/1.48 'Segoe UI',sans-serif}main{max-width:1220px;margin:auto;padding:20px}header{background:#102e41;color:white}header main{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}h1{font-size:26px;margin:0}header span{color:#98ebd0}h2{font-size:21px;margin:0 0 8px}p{margin:4px 0 14px}form{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}label{flex:1;min-width:170px;font-size:14px;font-weight:600}select{font:16px 'Segoe UI';width:100%;margin-top:5px;border:1px solid #aebfc6;border-radius:6px;padding:10px;background:white;color:#163244}
+section,aside{background:white;border:1px solid #d5e0e5;border-radius:10px;padding:20px;min-width:0}article{display:grid;grid-template-columns:1.75fr 1fr;gap:15px}.row{display:grid;grid-template-columns:143px auto 110px;gap:8px;align-items:center;width:100%;border:0;border-bottom:1px solid #e8edef;text-align:left;background:white;color:inherit;padding:12px 5px;cursor:pointer;font:15px 'Segoe UI',sans-serif}.row:hover,.on{background:#e2f5ee}.track{background:#edf1f4;border-radius:3px;height:16px}.track div{background:#35769b;height:100%;border-radius:3px}.on .track div{background:#007965}.num{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}small{color:#48616f}strong{color:#006d61}aside p{font-size:15px}code{display:block;background:#143349;color:#c5f9e9;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:6px}svg{width:100%}.muted{margin:14px 0;color:#4a6271}footer{margin-top:14px;font-size:14px;color:#516b78}
+@media(max-width:850px){article{display:block}aside{margin-top:15px}.row{grid-template-columns:105px auto 94px;font-size:13px}section,aside{padding:10px}main{padding:12px}}
+</style>
+<header><main><h1>Symulowane wyżarzanie</h1><span>12 sieci &nbsp; / &nbsp; 11 100 przebiegów &nbsp; / &nbsp; BO2</span></main></header>
+<main><form>
+<label for="case">Lotniska × dni<select id="case"></select></label>
+<label for="group">Porównanie<select id="group"></select></label>
+<label for="metric">Miara<select id="metric"></select></label>
+</form>
+<article><section><h2 id="heading"></h2><p id="unit"></p><div id="chart"></div><div class="muted" id="hint"></div></section>
+<aside id="detail"></aside></article>
+<footer>Pełen zakres parametrów jest dostępny dla 200 × 7 oraz 1000 × 30. Pozostałe sieci mają wspólny zestaw porównań. Wykresy pokazują wyniki symulacji na zamrożonym modelu rynku. Wagi opisują prawdopodobieństwa wyboru przed oceną wykonalności.</footer>
+</main><script>
+const data=GRIDJSON;
+const get=id=>document.getElementById(id),c=get('case'),g=get('group'),m=get('metric');
+const G={only:'Jeden ruch',blend:'Zestawy ruchów',initial:'Temperatura początkowa',final:'Temperatura końcowa',curve:'Krzywa chłodzenia',hot_curve:'Krzywa przy 200 tys. zł',alpha:'Mnożnik α',steps:'Liczba prób',level:'Długość poziomu',start:'Plan początkowy',share:'Udział window (%)',without:'Wykluczony ruch',random:'Ruchy ze startu losowego',empty:'Ruchy z pustego startu',launch:'Udział loop przy pustym starcie (%)',temp_cold:'Ruchy bez przyjmowania strat',temp_10000:'Ruchy przy 10 tys. zł',temp_200000:'Ruchy przy 200 tys. zł'};
+const M={gap:['Mediana luki','%',2],profit:['Mediana zysku',' zł',0],mean_gap:['Średnia luka','%',2],p90:['90. percentyl luki','%',2],sd:['Odchylenie luki',' p.p.',2],invalid:['Niewykonalne próby','%',1],unchanged:['Identyczne plany','%',1],improved:['Poprawy na bieg','',1],worse:['Propozycje strat','',1],accepted:['Przyjęte straty na bieg','',2],record_step:['Mediana kroku rekordu','',1],drawdown:['Średnio utracone do końca',' zł',0],flights:['Mediana liczby lotów','',1],optima:['Trafienia DP',' / 30',0],cpu_ms:['Mediana czasu CPU',' ms',1]};
+const num=(v,k=2)=>(+v).toLocaleString('pl-PL',{minimumFractionDigits:k,maximumFractionDigits:k});
+const cases=[...new Set(data.rows.map(r=>r.case))];
+const opts=(el,arr,v)=>{el.replaceChildren();arr.forEach(([key,name])=>el.add(new Option(name,key)));el.value=arr.some(x=>x[0]===v)?v:arr[0][0]};
+opts(c,cases.map(k=>[k,k.replace('x',' × ')]),'1000x30');opts(m,Object.entries(M).map(([k,v])=>[k,v[0]]),'gap');
+function groups(){opts(g,Object.entries(G).filter(([k])=>data.groups.some(r=>r.case===c.value&&r.group===k)),g.value);draw()}
+let selected='';
+function draw(){
+ const list=data.groups.filter(x=>x.case===c.value&&x.group===g.value).map(x=>({...data.rows.find(r=>r.case===c.value&&r.label===x.label),name:x.value}));
+ if(['initial','final','steps','level','share','launch'].includes(g.value))list.sort((a,b)=>a.name-b.name);
+ const [metric,unit,k]=M[m.value],mx=Math.max(...list.map(r=>+r[m.value]))||1;
+ const pick=list.find(r=>r.label===selected)||list[0];selected=pick.label;
+ get('heading').textContent=G[g.value];get('unit').textContent=metric+' • 30 ziaren na wariant';
+ const chart=get('chart');chart.replaceChildren();
+ for(const r of list){
+  const btn=document.createElement('button');btn.className='row'+(r===pick?' on':'');btn.type='button';
+  btn.innerHTML='<span>'+r.name+'</span><div class="track"><div style="width:'+100*r[m.value]/mx+'%"></div></div><span class="num">'+num(r[m.value],k)+unit+'</span>';
+  btn.onclick=()=>{selected=r.label;draw()};chart.append(btn)
+ }
+ get('hint').textContent='Kliknij wariant, aby zobaczyć jego ustawienia. Im mniejsza luka do DP, tym wyższy zysk. '+(g.value==='without'?'none oznacza komplet siedmiu ruchów.':g.value==='launch'?'Poza loop losowany jest tylko window.':g.value==='share'?'Pozostała waga jest dzielona równo między sześć ruchów.':'');
+ const r=pick,vals=r.samples,lo=Math.min(...vals),hi=Math.max(...vals),y=v=>hi===lo?60:106-96*(v-lo)/(hi-lo);
+ const svg='<svg viewBox="0 0 330 130" role="img" aria-label="Luka dla kolejnych ziaren"><path d="M5 10V110H325" stroke="#adbdc5" fill="none"/>'+vals.map((v,i)=>'<circle cx="'+(11+i*10.55)+'" cy="'+y(v)+'" r="3.6" fill="#007965"><title>Ziarno '+(60+i)+' • '+num(v,4)+'%</title></circle>').join('')+'<text x="5" y="127" font-size="12">60</text><text x="290" y="127" font-size="12">89</text></svg>';
+ get('detail').innerHTML='<h2>'+r.name+'</h2><p>Start <strong>'+r.start+'</strong> • '+r.steps+' prób<br>T₀ '+num(r.t0,+r.t0<1?5:0)+' zł • Tₖ '+num(r.tk,+r.tk<1?5:0)+' zł<br>'+r.curve+' • L = '+r.level+' • α = '+(r.alpha||'auto')+'</p><p><strong>'+num(r.profit)+' zł</strong> mediany zysku<br>DP '+num(r.dp)+' zł<br>Luka '+num(r.gap,3)+'% • P10–P90 '+num(r.p10)+'–'+num(r.p90)+'%</p><b>Luka dla 30 ziaren</b>'+svg+'<p>Zakres od '+num(lo,3)+'% do '+num(hi,3)+'%</p><code>--sa-weights '+r.weights+'</code><small>shift · loop · detour · remove · retime · replace · window</small>';
+ if(r.context){
+   const z=r.context;
+   get('detail').innerHTML+='<h3>SA a LS przy tych samych wagach</h3><p>SA &nbsp; '+num(z.SA_gap)+'% luki • '+num(z.SA_wall_ms,1)+' ms<br>LS &nbsp; '+num(z.LS_gap)+'% luki • '+num(z.LS_wall_ms,1)+' ms</p><p>Wygrane SA '+z.sa_wins+' &nbsp; / &nbsp; remisy '+z.ties+' &nbsp; / &nbsp; wygrane LS '+z.ls_wins+'</p><small>Osobna seria. Mediany czasu ściennego bez śladu kroków SA. Wykres główny dotyczy tylko SA.</small>';
+ }
+}
+c.onchange=groups;g.onchange=m.onchange=draw;groups()
+</script></html>

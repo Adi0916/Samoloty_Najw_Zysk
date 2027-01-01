@@ -16,3 +16,8 @@ wheels/
 
 # Exclude .csv
 *.csv
+results/sa_grid/
+results/plain/
+results/synthesis/
+results/networks/
+results/classic/

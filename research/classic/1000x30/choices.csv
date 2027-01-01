@@ -1,0 +1,6 @@
+﻿case,start,thermal,full
+1000x30,profit_time,r004,r043
+1000x30,random,r005,r055
+1000x30,profit_cost,r009,r009
+1000x30,farthest,r035,r035
+1000x30,empty,r009,r067

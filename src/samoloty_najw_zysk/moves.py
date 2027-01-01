@@ -22,7 +22,8 @@ def repair(problem: Problem, flights: list[Flight]) -> FlightSchedule | None:
             return None
 
         repaired.append(
-            Flight(flight.origin, flight.destination, departure_slot)
+            flight if departure_slot == flight.departure_slot
+            else Flight(flight.origin, flight.destination, departure_slot)
         )
         current_airport = flight.destination
         ready_slot = landing_slot + problem.parameters.turnaround_slots
@@ -141,7 +142,16 @@ def sample_neighbor(
     schedule: FlightSchedule,
     rng: random.Random,
 ) -> FlightSchedule | None:
-    operator = rng.choice(("shift", "loop", "detour", "remove"))
+    return apply_operator(problem, schedule, rng, rng.choice(CLASSIC))
+
+
+CLASSIC = ("shift", "loop", "detour", "remove")
+
+
+def apply_operator(problem, schedule, rng, operator):
+    """Zastosuj tylko wskazany ruch, bez ponownego losowania rodziny."""
+    if operator not in CLASSIC:
+        raise ValueError(f"Nieznany ruch: {operator}")
     if operator == "shift":
         if not schedule.flights:
             return None
@@ -152,6 +162,9 @@ def sample_neighbor(
     if operator == "loop":
         index = rng.randrange(len(schedule) + 1)
         origin = problem.hub if index == 0 else schedule.flights[index - 1].destination
+        if hasattr(problem.outgoing, "draw_via"):
+            via = problem.outgoing.draw_via(origin, origin, rng)
+            return insert_loop(problem, schedule, index, via) if via else None
         intermediates = [
             route.destination
             for route in problem.outgoing[origin]
@@ -166,6 +179,9 @@ def sample_neighbor(
             return None
         index = rng.randrange(len(schedule))
         flight = schedule.flights[index]
+        if hasattr(problem.outgoing, "draw_via"):
+            via = problem.outgoing.draw_via(flight.origin, flight.destination, rng)
+            return detour(problem, schedule, index, via) if via else None
         intermediates = [
             route.destination
             for route in problem.outgoing[flight.origin]

@@ -1,0 +1,227 @@
+@search.py Przeszukiwanie lokalne
+13-17 SearchResult przenosi plan, wartość operacyjną w groszach, nazwę startu i historię. Indeks 0 w historii oznacza stan przed pierwszą decyzją.
+20-30 improve przyjmuje start, liczbę iteracji i rozmiar grupy. Parametr weights jest używany w badaniu porównawczym LS z SA.
+31-34 Ujemna liczba iteracji i zerowa liczba próbek powodują błąd. Dla zera iteracji zwracany jest start.
+36-41 Dla wag wybieramy weighted_sampler. LS losuje wtedy operatory z tych samych proporcji co SA. Pozostałe wywołania zachowują dawny generator.
+42-44 current przechowuje przyjęty plan. Jego zysk trafia do current_profit oraz na początek listy history.
+46-48 Każda nowa grupa zaczyna się od bieżącego planu jako kandydata do zachowania. To zabezpiecza przed wymuszonym pogorszeniem.
+50-51 Losowanie zawsze wychodzi z current. Nawet jeśli poprzednia propozycja była znakomita, następna jeszcze z niej nie korzysta.
+52-53 None oznacza niewykonalną próbę. continue zużywa próbę i przechodzi do następnego losowania.
+54-57 Zysk dotyczy całego planu. Ścisłe > aktualizuje chwilowego zwycięzcę. Przy tej samej wartości zachowany zostaje pierwszy najlepszy kandydat.
+59-61 Dopiero po wyczerpaniu grupy current dostaje najlepszą propozycję. Historia rośnie o jeden wpis nawet przy braku poprawy.
+63-68 Wynik pakowany jest do SearchResult. Plan końcowy jest jednocześnie rekordem, bo algorytm nigdy nie obniża wartości.
+71-80 optimize to nakładka wielostartowa. Przy braku wylotów z bazy kończy od razu z pustym planem.
+82-88 Buduje cztery starty. Jeden generator steruje kolejnymi biegami, więc kolejność startów ma znaczenie.
+89-101 Wywołuje improve oddzielnie dla każdej konstrukcji i zwraca maksimum. Historia dotyczy zwycięskiego startu. Badanie ruchów uruchamia bezpośrednio improve, aby zachować wspólny budżet.
+@neighborhoods.py Granice fragmentu i nowe ruchy
+12-17 Span zawiera port wejściowy i wyjściowy oraz dwie granice czasowe. Zmiana wnętrza ma zachować możliwość dołączenia niezmienionego początku i końca.
+20-25 Zakres [i,j) obejmuje lot i oraz wszystkie kolejne przed j. Musi być niepusty i mieścić się w harmonogramie.
+26-31 Jeśli przed oknem jest lot, do jego startu dodajemy długość i obsługę. W przeciwnym razie pierwsza możliwa chwila to 0.
+32-35 Deadline to chwila kolejnego odlotu pomniejszona o obsługę albo koniec horyzontu. Ostatnie lądowanie może przypadać dokładnie na tę granicę.
+38-42 _fit przyjmuje ustaloną kolejność portów. Zaczyna od pierwszej legalnej godziny i buduje listę odcinków.
+43-48 zip łączy kolejne porty. Brak krawędzi zwraca None. Dla każdej trasy zapisujemy najwcześniejszy start i tablicę zysku, a zegar przesuwamy o lot oraz postój.
+49-51 Odejmujemy jedną nadmiarową obsługę z końca. Ujemny slack oznacza, że nawet bez czekania trasa jest zbyt długa.
+53-57 future na początku zawiera zera za pustą kontynuację. Pętla od ostatniego lotu przygotowuje tablicę najlepszych opóźnień dla każdego kroku.
+58-59 delay jest łącznym czasem czekania od początku okna. Porównujemy lot teraz z późniejszymi terminami. future[delay] przed nadpisaniem dotyczy dalszej trasy.
+60-65 Skan idzie od największego opóźnienia do zera. Zmienna value pamięta maksimum sufiksu. Warunek >= przy remisie wybiera wcześniejszy termin. Tablica pick zapisuje decyzję do odtworzenia.
+66-71 Rekonstrukcja przebiega od pierwszego lotu. Poprzednie opóźnienie jest dolną granicą następnego. Dzięki temu samolot nie musi odrabiać wcześniej wykorzystanego czekania.
+74-81 retime zachowuje wszystkie porty, optymalizuje wyłącznie godziny i skleja wynik z nienaruszonymi lotami. Dotychczasowy rozkład jest jednym z dopuszczalnych.
+84-94 replace_stop usuwa jeden port pośredni z pary lotów, podstawia via i ponownie dobiera oba terminy. Ten sam port, brak trasy albo niedostateczny czas dają None.
+97-103 rebuild_window pobiera granice i oblicza ich różnicę. Indeks t w tablicach będzie lokalny, a chwila odczytu rynku pozostaje globalna.
+104-108 Początek, wszystkie pierwotne cele i wylosowany port tworzą uporządkowany zbiór bez powtórzeń. Dodatkowy port może już należeć do zbioru.
+109-116 Dla każdego portu zostają tylko rzeczywiste krawędzie modelu, które kończą się w tym zbiorze. Na potrzeby pętli zapisujemy indeks celu, czas i serię zysku.
+117-120 None oznacza brak legalnej kontynuacji. Ostatni port ma zero także w dodatkowych komórkach na czas obsługi. Granica lądowania uwzględnia już wymaganą przerwę przed dalszą trasą.
+121-123 Czas maleje. Punktem odniesienia w każdym stanie jest czekanie o jeden slot, czyli wartość z następnej kolumny.
+124-130 Odrzucamy lądowanie po końcu okna. Po lądowaniu czytamy dalszy zysk dopiero po obsłudze. Stan bez możliwej kontynuacji nie może wygrać.
+131-135 Zysk lotu w rzeczywistym slocie span.ready + t dodajemy do najlepszego dalszego wyniku. Ścisła poprawa zapisuje port i nowy czas. Remis z czekaniem pozostawia czekanie.
+136-140 Brak rozwiązania sygnalizuje niespójność danych, ponieważ stare loty nadal są dozwolone. Odtwarzanie zaczyna się w porcie wejściowym.
+141-149 Pusta decyzja przesuwa czas o 1. Lot tworzy Flight i przesuwa stan do gotowości w następnym porcie. Końce zewnętrzne pozostają bez zmian.
+152-159 choose_move wybiera klasykę, podział 50/50 lub mieszankę czterech rodzin po 25%. Wybór window w CLI nie oznacza 100% lokalnych podproblemów.
+162-170 Dla planu krótszego niż dwa loty działają ruchy klasyczne. retime wybiera długość od 2 do 6, potem legalny indeks początkowy.
+171-179 replace używa dwóch lotów, window od dwóch do czterech. Port via losujemy spośród wylotów z początku fragmentu. Wybór nie gwarantuje zmiany.
+182-192 sampler zwraca funkcję o tym samym interfejsie co sample_neighbor. Zarówno LS, jak i SA używają tych samych propozycji, lecz inaczej podejmują decyzję.
+@annealing.py Symulowane wyżarzanie
+20-28 SAConfig przechowuje budżet, temperatury w złotych, nazwę krzywej, długość poziomu i opcjonalny mnożnik. Domyślne T0 wynosi 10 000 zł. Test SA500 ustawia 500 zł jawnie. Wagi są opcjonalne i dotyczą wyłącznie SA.
+29-45 Kontrola parametrów zatrzymuje niedodatni budżet, niewłaściwe temperatury, błędny typ krzywej oraz mnożnik poza dopuszczalnym zakresem.
+47-54 Indeks od zera jest dzielony całkowicie przez liczbę prób na poziom. Pierwszy poziom używa T0. Oddzielny przypadek zapobiega dzieleniu przez zero.
+55-59 Ręczne alpha oznacza mnożenie z dolną granicą Tk. W pozostałych trybach ostatni poziom osiąga Tk, a postęp u jest unormowany do przedziału od 0 do 1.
+60-64 W zależności od ustawienia interpolujemy temperaturę, jej odwrotność albo mnożymy T0 przez potęgę ilorazu końca i początku.
+68-78 Step rejestruje propozycję, różnicę, prawdopodobieństwo, ewentualny los i stan po decyzji. Brak liczby nie jest zerem. Pole operator zawiera nazwę ruchu przy jawnych wagach.
+82-93 SAResult oddaje plan rekordowy i osobno końcową wartość bieżącą. Licznik worse obejmuje też zaakceptowane straty.
+96-101 initial_schedule przekazuje nazwę do konstruktora z mastera albo zwraca pusty plan.
+104-108 Dla ujemnej różnicy funkcja liczy exp((delta_grosz / 100) / T). Dzielenie przez 100 uzgadnia grosze ze złotymi. Dla poprawy i remisu zwraca 1.
+111-124 anneal przyjmuje problem, start, ustawienia i ziarno. Sprawdza start, wybiera generator sąsiadów i tworzy własny strumień losowy. Niestandardowa nazwa zestawu i jawne wagi jednocześnie powodują błąd.
+125-136 Bieżące rozwiązanie startuje z wejścia. Rekord uwzględnia alternatywę pustą o wartości 0. Opcjonalny krok 0 poprzedza pierwszą próbę.
+138-151 Temperatura zależy od numeru próby. Bez wag działa dotychczasowe sąsiedztwo. Z wagami weighted_proposal zwraca nazwę i plan. None zwiększa invalid, kopia planu zwiększa unchanged. Obie zużywają krok bez losowania akceptacji.
+152-155 Wyliczamy zysk propozycji. Odejmowana jest bieżąca wartość, a nie maksimum z historii.
+156-161 Dla straty los U mniejszy od p oznacza zgodę na pogorszenie. W przeciwnym razie bieżący stan się nie zmienia.
+162-166 Poprawa i inny plan o równym zysku przechodzą bez dodatkowego losowania. Właśnie na remisach zachowanie może różnić się od LS nawet przy niskiej temperaturze.
+167-170 Dopiero przy zgodzie następuje zmiana current. Osobny test ścisłej poprawy chroni rekord i zapamiętuje numer pierwszego osiągnięcia.
+171-185 Do śladu trafiają dane po decyzji. Domyślnie ślad jest wyłączony, aby nie obciążać mierzonego przebiegu.
+187-201 Walidacja i ponowne zsumowanie zysku zabezpieczają wynik. Funkcja zwraca najlepszy harmonogram oraz liczniki, stan końcowy i ślad.
+@moves.py Klasyczne sąsiedztwo
+6-32 repair przechodzi od bazy przez wszystkie loty. Każdy odlot jest co najmniej tak późny jak gotowość. Zerwana ciągłość, przekroczenie czasu lub brak powrotu do bazy dyskwalifikuje plan.
+35-65 shift_flight przesuwa jeden odlot o 1–8 slotów w przód lub w tył. Następne loty mogą zostać opóźnione przez naprawę.
+68-88 insert_loop dokłada cykl A → X → A w wybranym miejscu. Może jako jedyny z czterech operatorów zbudować trasę z pustego planu.
+91-111 detour zamienia A → B na A → X → B. Zwiększa liczbę lotów o jeden.
+114-136 remove_subsequence wycina przedział domknięty. Zastępuje go skrótem albo usuwa cykl. Jeden wycięty lot może wrócić bez zmiany.
+139-147 sample_neighbor losuje jedną z czterech rodzin z prawdopodobieństwem 1/4. Krotka CLASSIC ustala kolejność.
+150-191 apply_operator wykonuje konkretną operację. Dla shift losuje pozycję i zmianę czasu, dla loop i detour port pośredni, dla remove początek i koniec wycięcia.
+@exact.py Pełne programowanie dynamiczne
+13-25 Tablice przechowują najlepszą wartość przyszłą i decyzję dla każdego portu oraz czasu. Na końcu wartość zero istnieje tylko w bazie.
+26-50 Wstecz porównujemy czekanie z odlotami. Powrót do bazy może wykorzystać ostatni slot bez dalszego postoju. Pomijamy nieosiągalne kontynuacje.
+51-71 Zapis decyzji, odtworzenie i ponowne sprawdzenie planu dają odniesienie dla heurystyk.
+74-98 Rekonstrukcja zaczyna się w bazie w slocie 0. Przy braku wybranego celu czeka. Po locie przesuwa zegar o czas lotu i obsługi.
+@cli.py Wybór metody
+110-144 Parametr --method wybiera metody, --moves wspólne sąsiedztwo, a --sa-weights siedem wag tylko dla SA.
+145-174 CLI sprawdza konfigurację, wczytuje dane i opcjonalnie rozwiązuje dokładne DP. Niedozwolone zestawienia zatrzymują działanie przed pobraniem danych.
+175-190 LS otrzymuje liczbę grup, rozmiar grupy, ziarno i moves w wywołaniu optimize. Wynik zachowuje nazwę zwycięskiego startu.
+192-204 SA tworzy własny start i otrzymuje parametry wraz z wagami. Eksport harmonogramu zachowuje format mastera.
+@research/move_bench.py Protokół eksperymentu
+18-21 CASES ustala sześć instancji. range(30,60) oznacza 30 ziaren, od 30 do 59. SOLVERS wskazuje LS i SA500.
+24-36 execute zamienia liczbę prób na grupy po 10 dla LS. Dla SA używa jednego kroku na propozycję i T0 równego 500 zł. Oba algorytmy otrzymują ten sam obiekt wejściowy start.
+39-55 aggregate buduje mapę wyników klasycznych po ziarnie. W każdej metodzie wynik badanego trybu porównywany jest z jego własnym odniesieniem.
+56-78 Oblicza średnią, medianę, odchylenie standardowe z próby, skrajne zyski, medianę luki i czasu, zwycięstwa, remisy, porażki i trafienia optimum.
+81-95 run odtwarza porty i szybki profit_time. Kontroluje wartość startu z info.csv. Optimum i wyniki klasyczne czyta z poprzedniego badania pełnych grafów.
+96-104 Główny budżet to 1200. W kontroli czasowej liczba prób mnożona jest przez iloraz median czasów i zaokrąglana do wielokrotności 10, minimum 10.
+106-111 Dla każdego ziarna tworzona jest losowa kolejność dziesięciu kombinacji. Oddzielny Random(seed + 119) nie zużywa losowań algorytmu.
+112-120 Zegar obejmuje execute. Dodatkowa funkcja verify sprawdza plan już po pomiarze. Przekroczenie optimum, wynik poniżej startu albo niezgodność z klasyką kończą eksperyment błędem.
+121-139 Każdy wiersz zawiera identyfikatory, kwoty w groszach, procent luki, czas, liczbę lotów i dostępne liczniki. Puste liczniki LS nie oznaczają braku ruchów.
+140-154 Tylko dla ziarna 30 zapisujemy trajektorię. LS podaje stan po każdej grupie. SA odtwarzamy z rejestracją i kontrolujemy identyczność planu, następnie próbkujemy co 10 kroków.
+155-182 Do curves trafiają bieżący wynik i rekord. Do plans trafiają rzeczywiste loty z wybranego przykładu wraz z czasem i zyskiem.
+183-199 Po wykonaniu grupy skrypt zapisuje pliki częściowe i wypisuje podsumowanie.
+202-213 combine scala wyniki ze wszystkich instancji. Tylko dwa przypadki mają dodatkową kontrolę czasu. Podsumowania powstają z surowych danych.
+216-228 Wybór pojedynczych instancji zapisuje części do parts. Uruchomienie domyślne wykonuje komplet i tworzy wspólne CSV.
+@research/move_budget.py Budżety i niepewność
+15-23 budgets odtwarza rynek, start i wartość DP. Losowo porządkuje cztery budżety i dwie metody dla każdego ziarna.
+24-32 Mierzy solver tylko z trybem window. Każdy wynik musi przejść walidację, a jego zysk nie może przekraczać optimum.
+33-46 Zapisuje dane indywidualne. Budżet 1200 jest celową powtórką, która ma potwierdzić zgodność z główną serią.
+49-62 paired wczytuje raw.csv i zestawia trzy porównania na każdej instancji. Kierunek różnicy to A minus B.
+63-68 Ze wspólnych ziaren powstaje 30 różnic. Generator Random(42) tworzy 10 000 prób po 30 par ze zwracaniem i porządkuje średnie.
+69-82 Wiersz zawiera wygrane, remisy, porażki, średnią i medianę różnic. Pozycje 250 i 9750 w porządku od jedynki wyznaczają empiryczny przedział.
+@research/move_temperature.py Kontrola temperatury
+15-24 study tworzy dwa problemy testowe, wspólny plan początkowy i odczytuje optimum.
+25-33 Wariant 0,00001 zł ma obie temperatury równe. Dla straty jednego grosza wykładnik wynosi −1000, więc obliczone prawdopodobieństwo jest zerowe. Akceptacja straty w kontroli przerywa badanie.
+34-48 Wiersz zachowuje wynik, lukę, liczbę strat proponowanych i przyjętych, remisy i numer rekordu.
+49-58 Wypisanie mediany i sumy przyjętych pogorszeń ułatwia kontrolę. Tabela temperature.csv zawiera pojedyncze przebiegi obu instancji.
+@research/ls_walk.py Rekonstrukcja decyzji LS
+16-31 difference porównuje krotki lotów. Odcina identyczny początek i koniec, aby pokazać tylko zmieniony fragment zwycięskiej propozycji.
+34-43 walk uruchamia najpierw referencyjne improve. Potem tworzy nowy generator z tym samym ziarnem i rozpoczyna odtwarzanie 120 grup.
+44-51 choose_move wybiera rodzinę. Dla klasyki kopia stanu generatora ujawnia konkretną nazwę ruchu bez wpływu na losowanie oryginału.
+52-60 Każdy dopuszczalny kandydat jest walidowany. Tylko ścisła poprawa wartości chwilowego lidera aktualizuje zapamiętany indeks.
+61-84 Zapisywane są także propozycje odrzucone. Pole better oznacza poprawę względem początku grupy. O wyborze decyduje osobne pole selected.
+85-95 Zwycięzca dostaje opis różnicy tras. Po każdej iteracji kontrolowana jest historia zysku, a na końcu cała sekwencja lotów względem improve.
+@tests/test_neighborhoods.py Testy mechanizmu ruchów
+26-40 cycle tworzy prosty cykl. two_leg_max wylicza wynik każdej legalnej pary godzin bez użycia procedury _fit. Daje niezależną wartość odniesienia.
+44-50 Dla horyzontów 43, 67 i 96 test porównuje retime i replace z pełną enumeracją czasów. Osobno potwierdza legalność obu tras.
+54-59 Dla pięciu horyzontów całe okno obejmuje wszystkie trzy porty testowe. Najlepszy wynik musi być równy globalnemu DP, choć harmonogram przy remisie może być inny.
+62-65 Bardzo drogie paliwo powoduje nieopłacalność cyklu. Lokalne DP ma prawo pozostawić pusty fragment, gdy oba końce są tym samym portem.
+66-84 Cztery z góry określone loty tworzą okno wewnętrzne. Test wymaga granic 15 i 70, zachowania pierwszego i ostatniego lotu, dopuszczalności oraz braku utraty wartości.
+87-99 Próba podmiany nie mieści się w 16 slotach. Sprawdzane są też ten sam port, brak trasy, zły zakres i nazwa operatora.
+102-108 Test LS buduje kolejno plan słabszy, lepszy i inny o tym samym zysku co lepszy. Wprost sprawdza relacje wartości, aby przykład nie był przypadkowy.
+109-114 Podstawia sześć kontrolowanych odpowiedzi w dwóch grupach. Lista argumentów wywołań ma zawierać trzy razy start i trzy razy wybrany plan. Historia ma postać 0, najlepszy, najlepszy.
+118-127 Każdy z pięciu trybów losuje 80 propozycji. Każde znalezione rozwiązanie podlega walidacji i staje się kolejnym wejściem, również przy stracie.
+128-142 Testuje LS i SA względem DP. Sprawdza monotoniczność historii LS, powtarzalność całego śladu SA oraz zgodność classic z domyślnym wywołaniem.
+145-174 Symuluje argumenty CLI i wejście bez sieci. Wywołuje oba solvery, przechwytuje przekazany tryb i kontroluje kolejność eksportu wszystkich trzech metod.
+@tests/test_move_results.py Kontrola dołączonych wyników
+13-15 read otwiera plik z BOM jako listę słowników. Wartości są konwertowane na liczby dopiero podczas kontroli.
+18-32 Sprawdza rozmiary serii głównej, kalibrowanej i losowej, granice zysku, procent luki oraz podzielność budżetu przez 10.
+33-47 Odtwarza zakres ziaren i mediany z surowych wierszy. Sprawdza liczbę zwycięstw po sparowaniu z klasyką.
+50-65 Dzieli 3600 propozycji na grupy po 10. W każdej kontroluje wspólne wejście, pierwsze maksimum ściśle powyżej startu i przejście do następnej iteracji.
+68-81 Łączy powtórki temperatury 500 zł z główną tabelą i sprawdza zerową akceptację strat w kontroli.
+82-93 W seriach budżetowych kontroluje powtórkę 1200 i monotoniczność wyników LS przy wydłużaniu tej samej trajektorii.
+96-113 Sumuje odcinki 60 udostępnionych planów i porównuje z wynikiem ziarna 30. Dla każdej krzywej wymaga 121 punktów, niemalejącego rekordu oraz zgodnej wartości końcowej.
+@research/random_profile.py Losowy spójny plan
+9-15 Niezależny generator ustala kolejność portów i odloty. Samolot jest gotowy w bazie w chwili 0. Parametry H i turn pochodzą z problemu.
+16-24 Dla każdego możliwego celu poza bazą wymagamy bezpośredniego powrotu. Rezerwujemy pełną obsługę i czas tego lotu, nawet jeżeli później wybierzemy jeszcze inny kierunek.
+25-29 Od końca horyzontu odejmujemy gotowość, czas lotu i rezerwę. Ujemny zapas wyklucza kandydata. Brak kandydatów kończy trasę.
+30-35 Losowanie obejmuje tylko pozostałe kierunki. Po wylosowaniu odlotu port zmienia się na cel, a zegar przesuwa do chwili po obsłudze.
+36-39 Złożony harmonogram trafia do walidatora. Błędy przerywają eksperyment. Dla zbyt krótkiego horyzontu pusty plan jest legalny.
+@research/move_random.py Plan wspólny dla dziesięciu wariantów
+18-27 Dla rozmiaru odczytujemy optimum. Ziarno planu 100000 + seed oddziela generator wejścia od generatora ruchów. W badanych instancjach plan nie może być pusty.
+28-42 Przed optymalizacją eksportujemy wszystkie loty. Wartość odcinka pochodzi z chwili odlotu. Suma pozwala sprawdzić wynik początkowy.
+43-48 Dwie metody razy pięć sąsiedztw daje dziesięć zadań. Przetasowanie dotyczy kolejności obliczeń. Wejście start jest wspólne i niezmienne.
+49-69 Po pomiarze ponownie sprawdzamy legalność oraz wynik końcowy. Do CSV zapisujemy także liczbę lotów na wejściu i wyjściu, ziarna oraz lukę.
+70-88 Każda instancja ma osobne pliki częściowe. combine scala plany i wyniki, a aggregate liczy statystyki oddzielnie dla każdej instancji.
+91-103 Domyślne polecenie wykonuje całość. Przy obliczaniu oddzielnych grup użyj --combine-only dopiero po uzyskaniu wszystkich części.
+@research/move_acceptance.py Oddzielenie wpływu temperatury
+15-21 Cztery SAConfig różnią się temperaturą i opcjonalnie chłodzeniem. Wariant cold zachowuje losowanie nawet przy zerowym prawdopodobieństwie.
+24-34 Przy starcie zachłannym sprawdzamy trzy tryby. Przy losowym odtwarzamy profil z wcześniejszego badania i używamy window. Wszystkie temperatury mają wspólne wejście dla danego ziarna.
+35-39 Uruchamiamy pełny zapis kroków. Weryfikujemy zysk i plan, kontrolujemy granicę DP oraz brak przyjętej straty dla cold.
+40-43 Z odrzuconych i przyjętych strat obliczamy dodatnie wielkości pogorszeń. Osobno znajdujemy pierwszy krok zaakceptowanej straty. Zero sygnalizuje jej brak.
+44-60 later_record wskazuje rekord po przyjęciu straty. Nie dowodzi związku przyczynowego. end_drawdown_pln to różnica między rekordem i wartością ostatniego stanu.
+61-74 Przełącznik --random-start zmienia wejście i nazwę pliku. Zwykła seria i start losowy mogą współistnieć w tym samym katalogu.
+@research/barrier.py Przykład z koniecznym pogorszeniem
+21-29 Pięć umownych portów, siedem kierunków, stałe nagrody w złotych. Mnożenie przez 100 tworzy tablicę zysku w groszach. Każdy lot zajmuje jeden slot.
+30-36 Horyzont 19 mieści trzy loty i dwie przerwy po osiem slotów. Start H–A–B–H ma zysk 100 zł.
+39-47 Najpierw pełne DP, potem pięć temperatur i sto ziaren. W każdym przypadku działa zwykłe anneal z trybem replace i 120 próbami.
+48-54 Sprawdzenie śladu wymaga, aby przed poprawą pierwszy zaakceptowany spadek sprowadził plan do 90 zł. Przekroczenie optimum również jest błędem.
+55-74 Wiersz danych zapisuje trafienie optimum, liczbę przyjętych strat i numery kluczowych kroków. Całość można odtworzyć bez NumPy.
+@tests/test_random_profile.py Spójność i niezależność wejścia
+13-26 Dla pięciu horyzontów i 30 ziaren walidujemy plany oraz ponowne losowanie. Zbyt krótki horyzont daje pustą trasę, a dłuższe muszą dawać różne plany.
+29-36 Grupujemy wszystkie odcinki i wszystkie wyniki według sieci i ziarna. Wymagamy tych samych 180 kluczy w obu zbiorach.
+37-49 Ręcznie sprawdzamy kolejność odcinków, ciągłość, ograniczenie czekania, obsługę, czas lądowania oraz ostatni port EPWA. Sumujemy grosze z odcinków.
+50-56 Dla każdej dziesiątki wymagamy różnych par metoda–tryb oraz zgodnego ziarna planu, długości, wartości wejściowej i budżetu.
+@tests/test_acceptance.py Kontrola doświadczeń z temperaturą
+14-24 Dwa rzeczywiste wywołania replace_stop budują przejście ze 100 przez 90 do 160 zł. Zmiana w odwrotnej kolejności nie jest legalna. DP ma zwrócić dokładnie trzeci plan.
+27-32 Odtwarzamy wszystkie 500 uruchomień i porównujemy każde pole CSV. Wymagamy braku sukcesu w kontroli i straty przed rekordem dla każdego sukcesu.
+35-46 Cztery kombinacje rozmiaru i rodzaju startu. Counter wykrywa brak lub powtórzenie nawet pojedynczej trójki tryb–temperatura–ziarno.
+47-58 Sprawdzamy liczniki i odstęp stanu końcowego od rekordu. Dla wspólnych ustawień window porównujemy wartości z niezależnym uruchomieniem badania temperatury.
+@weights.py Wagi siedmiu ruchów SA
+10-10 OPERATORS utrwala kolejność shift, loop, detour, remove, retime, replace, window. Pozycja liczby w liście wskazuje ruch.
+13-21 checked_weights tworzy krotkę liczb, sprawdza długość i odrzuca wartości ujemne, nieskończone, NaN, sumę równą zero i jej przepełnienie.
+24-31 add_weights_argument dodaje opcję --sa-weights i wymaga podania siedmiu liczb. Ten sam kod obsługuje program główny i demo.
+34-40 weighted_proposal losuje jeden operator proporcjonalnie do wag. Dla wektora 1 1 1 1 1 1 6 suma wynosi 12. Szansa window to 6/12.
+41-42 Dla czterech klasycznych ruchów przekazujemy konkretną nazwę. apply_operator nie losuje innego rodzaju ruchu.
+43-46 Dla krótkiej trasy specjalista zwraca brak kandydata. Wywołanie propose bez tego warunku mogłoby wylosować ruch o zerowej wadze.
+49-56 weighted_sampler zwraca sam plan z pary nazwa i plan. Pozwala zachować oryginalną pętlę grupowych decyzji LS.
+@research/sa_grid.py Definicja doświadczeń SA
+8-14 CASES tworzy iloczyn liczby portów i dni. FULL wybiera dwie sieci do szczegółowego badania. SEEDS obejmuje 30 wartości od 60 do 89.
+15-29 SINGLES kolejno wstawia jedynkę na jednej pozycji. BLENDS pozwala rozróżnić cztery klasyczne ruchy, równy rozkład siedmiu oraz pary z window.
+32-47 Trial opisuje konfigurację. Funkcja add sprawdza, czy para start i SAConfig już istnieje. Ten sam punkt trafia na wiele wykresów, a obliczamy go tylko raz dla danego ziarna.
+48-58 Wspólny zakres dla 12 sieci zawiera siedem izolowanych operatorów, wybrane mieszanki, temperatury, budżety i dwa starty.
+59-76 Zmieniamy jeden parametr przy stałych pozostałych. Dodatkowo porównujemy krzywe przy T0 równym 200 000 zł.
+77-93 Usuwamy po jednej możliwości z rozkładu równomiernego. Oddzielny eksperyment zmienia udział window, dzieląc resztę równo między sześć ruchów.
+94-104 Krzyżujemy rodzaj ruchu ze startem oraz z temperaturą. Kontrola cold ustawia oba końce chłodzenia na 0,00001 zł.
+105-111 Z pustego planu badamy osobno parę loop i window, zmieniając odsetek losowań loop od 0 do 100%. Punkty krańcowe już występują w grupie empty.
+@research/sa_factorial.py Uruchomienia SA i kontrola wyniku
+21-45 greedy_dense sprawdza niewykorzystane porty. Lot do bazy jest bezpośredni, a warunek czasu uwzględnia obsługę. Ranking wybiera odległość lub zysk na koszt.
+46-58 Zachowujemy najlepiej wyceniony prefiks z powrotem. Weryfikacja obejmuje ponowne zsumowanie zysku i legalność planu.
+61-70 Mierzymy czas procesora wywołania anneal wraz ze śladem. Budowa danych i zewnętrzna weryfikacja znajdują się poza pomiarem. Rekord musi leżeć między lepszym z zera i startu a DP.
+71-95 Counter liczy rzeczywiste wylosowania, także nieudane. Kontrola zabrania ruchu o zerowej wadze. Wiersz przechowuje zyski w groszach, lukę, liczniki i czas.
+98-114 Odtwarzamy sieć i znany punkt odniesienia DP, sprawdzamy profit_time i budujemy inne starty tylko tam, gdzie są używane.
+115-131 Każde ziarno otrzymuje własny start losowy. Kolejność konfiguracji jest tasowana innym generatorem. Wyniki są zapisywane oddzielnie dla każdej instancji i ziarna.
+@research/sa_replay.py Przykłady ruchów i historia rekordów
+21-37 Na tym samym losowym planie tygodniowym generujemy propozycje kolejnych operatorów. Pomijamy nielegalne i identyczne plany. Walidator sprawdza pełną trasę.
+38-54 Odcinamy wspólny początek i koniec. Dobieramy krótkie czytelne zmiany, m.in. dla window wymagamy zmiany liczby lotów.
+55-80 Sprawdzamy, czy zysk zmienionego fragmentu wyjaśnia całą zmianę. Zapisujemy czasy i porty przed oraz po operacji. To źródło diagramów.
+83-100 Odtwarzamy 30 przebiegów referencyjnych na obu rozmiarach. W każdej historii odczytujemy decyzje z podziałem na operator.
+101-126 Poprawa stanu bieżącego i ustanowienie rekordu są liczone osobno. Przyrost rekordu przypisujemy ruchowi, który go ustanowił.
+127-153 Co 30 kroków zapisujemy punkt trajektorii. Dla pierwszego ziarna zachowujemy pełny ślad wariantu referencyjnego i gorącego.
+@research/sa_summary.py Statystyki i porównania parami
+16-31 Dla każdej konfiguracji obliczamy percentyle 10 i 90. Od wyniku z danego ziarna odejmujemy wynik odniesienia z tego samego ziarna. Losujemy 5000 prób bootstrap z tych różnic.
+32-52 Metadane przechowują faktyczne temperatury na końcu biegu, liczbę kroków, wagi, medianę luki i rozrzut.
+53-73 Udział prób niewykonalnych ma mianownik równy całemu budżetowi. Dopisujemy zysk, czas, liczniki wygranych i granice przedziału średniej różnicy.
+76-103 Sprawdzamy kompletność konfiguracji, numery ziaren, DP i sumę decyzji. Jedno losowanie musi zakończyć się dokładnie jedną klasyfikacją.
+104-129 Tworzymy tabelę wyników, mapę eksperymentów i zestawienie statystyczne. Niezależnie odtworzone końce trajektorii muszą być zgodne z rekordami.
+@tests/test_sa_weights.py Testy losowania ruchów
+18-35 Lista nieprawidłowych wag pokrywa rozmiar, znak, sumę, brak skończoności i przepełnienie.
+37-49 Każdy ruch dostaje osobno pusty start. Tylko loop potrafi wstawić dwa loty. Zerowe wagi wykluczają ukrytą pomoc.
+51-63 Startujemy z optimum DP, więc żaden operator nie może poprawić rekordu. Powtórzenie ziarna ma odtworzyć wszystkie decyzje.
+65-83 Sprawdzamy, że zmiana listy po zbudowaniu konfiguracji nie zmienia wag. Podwojenie wszystkich wartości zachowuje ślad.
+85-93 Losowanie 10 000 razy przy stosunku 1 do 3 sprawdza zakres udziału i brak pozostałych pięciu operatorów.
+95-115 Złe ustawienia argumentów mają wywołać błąd przed wczytaniem danych.
+117-127 Przechwytujemy wywołanie SA i sprawdzamy siedem wag przekazanych w prawidłowym poleceniu CLI.
+130-146 Porównanie z LS sprawdza zachowanie zerowych wag przy pustym planie. Dwa różne mechanizmy wyboru ruchów nie mogą być użyte razem.
+@research/sa_context.py Uczciwy pomiar czasu SA i LS
+20-32 Zestaw 16 wariantów obejmuje siedem czystych ruchów, cztery mieszanki, dwa inne starty i trzy zmienione budżety.
+35-49 Przygotowujemy wspólną sieć i starty. Do kontroli odczytujemy wyniki SA z pełnego doświadczenia. Tasowanie zmienia kolejność pomiaru metod.
+50-68 LS wykonuje N/10 grup po 10 prób. SA ma N prób. Obie metody dostają te same wagi, ziarno i plan. Szczegółowy ślad SA jest wyłączony.
+69-94 Mierzymy czas procesora oraz czas ścienny. Po zatrzymaniu zegara sprawdzamy plan i zgodność SA co do grosza z poprzednim badaniem.
+97-131 Po wczytaniu plików sprawdzamy komplet ziaren, obliczamy mediany dla każdej metody i zestawiamy pary wyników dla zgodnych ziaren.
+134-149 Argumenty pozwalają uruchomić wybrane podzbiory albo połączyć zakończone serie.
+@tests/test_sa_grid.py Kontrole wyników, diagramów i czasów
+17-65 Test łączy wszystkie wyniki z definicjami punktów. Kontroluje wagi zerowe, liczbę propozycji, zgodność z DP, wielkość próby oraz mediany.
+67-109 Sumujemy przyrosty rekordu według operatora. Końcowe punkty historii muszą być zgodne z wynikiem z głównej serii.
+111-125 Każdy diagram ma zgodne porty na obu końcach, legalny odstęp między lotami i zmianę zysku zgodną z sumą odcinków.
+128-155 Test sprawdza 1920 pomiarów, zgodność SA z pierwszą serią, czas ścienny oraz mediany i zwycięstwa po sparowaniu z LS.

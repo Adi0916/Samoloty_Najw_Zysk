@@ -6,6 +6,9 @@ from PyQt6.QtWebEngineWidgets import QWebEngineView
 from PyQt6.QtWidgets import (
     QFrame,
     QHBoxLayout,
+    QLabel,
+    QListWidget,
+    QMessageBox,
     QMainWindow,
     QPushButton,
     QSizePolicy,
@@ -14,6 +17,14 @@ from PyQt6.QtWidgets import (
 )
 
 from dane.sciezka import SCIEZKA
+from gui.sa_dialog import (
+    SNAPSHOT,
+    ExactWorker,
+    ParametersDialog,
+    Request,
+    Worker,
+)
+from samoloty_najw_zysk.annealing import SAConfig
 
 
 def find_airports_csv() -> Path:
@@ -126,6 +137,8 @@ MAP_HTML = """
   }).addTo(map);
 
   const flightLayer = L.layerGroup().addTo(map);
+  const flightLines = [];
+  let selectedFlightIndex = -1;
 
   const ROUTE_COLORS = [
     '#1e88e5', '#2e7d32', '#e53935', '#8e24aa',
@@ -160,6 +173,8 @@ MAP_HTML = """
 
   function renderFlights(flights) {
     flightLayer.clearLayers();
+    flightLines.length = 0;
+    selectedFlightIndex = -1;
     let prevColor = null;
     const bounds = [];
 
@@ -188,6 +203,7 @@ MAP_HTML = """
         opacity: 0.9,
         dashArray: '8, 8'
       }).addTo(flightLayer);
+      flightLines.push(dashedLine);
       dashedLine.bindPopup(popupHtml);
 
       const pinIcon = createPinIcon(color);
@@ -219,6 +235,31 @@ MAP_HTML = """
       map.fitBounds(bounds, { padding: [35, 35] });
     }
   }
+
+  function resetMap() {
+    renderFlights([]);
+    map.setView([25, 10], 2);
+  }
+
+  function highlightFlight(index) {
+    selectedFlightIndex = Number(index);
+    flightLines.forEach((line, idx) => {
+      if (idx === selectedFlightIndex) {
+        line.setStyle({
+          weight: 8,
+          opacity: 1,
+          dashArray: null
+        });
+        line.bringToFront();
+      } else {
+        line.setStyle({
+          weight: 2.5,
+          opacity: 0.9,
+          dashArray: '8, 8'
+        });
+      }
+    });
+  }
 </script>
 </body>
 </html>
@@ -231,6 +272,8 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("Flight Analytics - Path Map")
         self.resize(1280, 760)
         self.airports_by_code = load_airports_from_csv()
+        self.worker = self.dialog = self.sa_segments = self.req = None
+        self.sa_profit_grosz = self.dp_profit_grosz = None
 
         self._setup_ui()
 
@@ -255,16 +298,170 @@ class MainWindow(QMainWindow):
         right_layout.setContentsMargins(12, 12, 12, 12)
         right_layout.setSpacing(10)
 
-        # Przykładowe przyciski bez podpięć
-        for label in ["Przycisk 1", "Przycisk 2", "Przycisk 3"]:
-            btn = QPushButton(label)
-            btn.setMinimumHeight(38)
-            right_layout.addWidget(btn)
-
-        right_layout.addStretch()
+        self.sa_button = QPushButton("Wyżarzanie SA…")
+        self.sa_button.setMinimumHeight(38)
+        self.sa_button.clicked.connect(self.configure_sa)
+        right_layout.addWidget(self.sa_button)
+        self.dp_button = QPushButton("Dokładne DP")
+        self.dp_button.setMinimumHeight(38)
+        self.dp_button.setToolTip(
+            "Oblicz dokładne optimum dla porównania z wynikiem SA."
+        )
+        self.dp_button.clicked.connect(self.start_exact)
+        right_layout.addWidget(self.dp_button)
+        self.clear_button = QPushButton("Wyczyść")
+        self.clear_button.setMinimumHeight(38)
+        self.clear_button.setToolTip(
+            "Usuń wyniki i wybraną konfigurację, aby rozpocząć nowy bieg SA."
+        )
+        self.clear_button.clicked.connect(self.clear_results)
+        right_layout.addWidget(self.clear_button)
+        self.info = QLabel("Wybierz bazę i parametry, aby obliczyć trasę.")
+        self.info.setWordWrap(True)
+        right_layout.addWidget(self.info)
+        self.legs = QListWidget()
+        self.legs.setStyleSheet("border: 0; font-size: 12px;")
+        self.legs.itemClicked.connect(self.highlight_leg)
+        right_layout.addWidget(self.legs, stretch=1)
         root_layout.addWidget(right_panel)
 
+    def highlight_leg(self, item):
+        index = self.legs.row(item)
+        self.web_view.page().runJavaScript(f"highlightFlight({index});")
+
     def draw_path_from_csv(self):
-        segments = build_path_segments(SCIEZKA, self.airports_by_code)
+        segments = self.sa_segments
+        if segments is None:
+            segments = build_path_segments(SCIEZKA, self.airports_by_code)
         payload = json.dumps(segments, ensure_ascii=False)
         self.web_view.page().runJavaScript(f"renderFlights({payload});")
+
+    def configure_sa(self):
+        if self.dialog is None:
+            airports = load_airports_from_csv(SNAPSHOT)
+            if not airports:
+                QMessageBox.warning(self, "Brak sieci", str(SNAPSHOT))
+                return
+            self.dialog = ParametersDialog(self, airports)
+        if self.dialog.exec():
+            self.start_sa(self.dialog.req)
+
+    def start_sa(self, req):
+        self.req = req
+        self.sa_profit_grosz = None
+        self.dp_profit_grosz = None
+        self.sa_button.setEnabled(False)
+        self.dp_button.setEnabled(False)
+        self.clear_button.setEnabled(False)
+        self.legs.clear()
+        self.sa_segments = []
+        self.draw_path_from_csv()
+        self.info.setText(f"Obliczam trasę z {req.hub}…")
+        self.worker = Worker(self, req)
+        self.worker.ready.connect(self.show_sa)
+        self.worker.failed.connect(lambda msg: self.info.setText("Błąd SA. " + msg))
+        self.worker.finished.connect(self.finish_worker)
+        self.worker.start()
+
+    def start_exact(self):
+        req = self.req or Request(200, 7, "EPWA", "profit_time", 60, SAConfig())
+        self.dp_profit_grosz = None
+        self.sa_button.setEnabled(False)
+        self.dp_button.setEnabled(False)
+        self.clear_button.setEnabled(False)
+        self.legs.clear()
+        self.sa_segments = []
+        self.draw_path_from_csv()
+        self.info.setText(f"Obliczam dokładne optimum DP dla {req.hub}…")
+        self.worker = ExactWorker(self, req)
+        self.worker.ready.connect(self.show_exact)
+        self.worker.failed.connect(lambda msg: self.info.setText("Błąd DP. " + msg))
+        self.worker.finished.connect(self.finish_worker)
+        self.worker.start()
+
+    def finish_worker(self):
+        self.worker.deleteLater()
+        self.worker = None
+        self.sa_button.setEnabled(True)
+        self.dp_button.setEnabled(True)
+        self.clear_button.setEnabled(True)
+
+    def clear_results(self):
+        if self.worker is not None:
+            return
+        self.dialog = None
+        self.req = None
+        self.sa_profit_grosz = None
+        self.dp_profit_grosz = None
+        self.sa_segments = []
+        self.legs.clear()
+        self.info.setText("Wyczyszczono. Możesz wprowadzić nowe parametry SA.")
+        self.web_view.page().runJavaScript("resetMap();")
+
+    def closeEvent(self, event):
+        if self.worker is not None:
+            event.ignore()
+            self.info.setText("Poczekaj na zakończenie obliczeń przed zamknięciem.")
+        else:
+            super().closeEvent(event)
+
+    def show_sa(self, data):
+        initial, result, legs = data
+        req = self.worker.req
+        self.sa_profit_grosz = result.operating_profit_grosz
+        codes = [req.hub] + [b for _, b, _, _ in legs]
+        self.sa_segments = build_path_segments(codes, load_airports_from_csv(SNAPSHOT))
+        self.draw_path_from_csv()
+
+        def money(x):
+            return f"{x / 100:,.2f} zł".replace(",", " ").replace(".", ",")
+
+        def stamp(t):
+            return f"D{1 + t // 96} {t // 4 % 24:02}:{t % 4 * 15:02}"
+
+        self.info.setText(
+            f"{req.hub}  ·  {req.n} lotnisk  ·  {req.days} dni\n"
+            f"{req.start}  ·  {req.cfg.steps} prób\n\n"
+            f"Zysk operacyjny SA\n{money(result.operating_profit_grosz)}\n\n"
+            f"Zysk na starcie\n{money(initial)}\n\n"
+            f"Przyjęte straty   {result.accepted_worse}\n"
+            f"Liczba lotów   {len(legs)}"
+            + self._dp_comparison(money)
+        )
+        for i, (a, b, depart, land) in enumerate(legs, 1):
+            self.legs.addItem(f"{i}.  {a} → {b}\n{stamp(depart)} – {stamp(land)}\n")
+
+    def show_exact(self, data):
+        result, legs = data
+        req = self.worker.req
+        self.dp_profit_grosz = result.operating_profit_grosz
+        codes = [req.hub] + [b for _, b, _, _ in legs]
+        self.sa_segments = build_path_segments(codes, load_airports_from_csv(SNAPSHOT))
+        self.draw_path_from_csv()
+
+        def money(x):
+            return f"{x / 100:,.2f} zł".replace(",", " ").replace(".", ",")
+
+        def stamp(t):
+            return f"D{1 + t // 96} {t // 4 % 24:02}:{t % 4 * 15:02}"
+
+        self.info.setText(
+            f"{req.hub}  ·  {req.n} lotnisk  ·  {req.days} dni\n\n"
+            f"Dokładne optimum DP\n{money(result.operating_profit_grosz)}\n\n"
+            f"Liczba lotów   {len(legs)}"
+            + self._dp_comparison(money)
+        )
+        for i, (a, b, depart, land) in enumerate(legs, 1):
+            self.legs.addItem(f"{i}.  {a} → {b}\n{stamp(depart)} – {stamp(land)}\n")
+
+    def _dp_comparison(self, money):
+        if self.sa_profit_grosz is None or self.dp_profit_grosz is None:
+            return ""
+        gap = self.dp_profit_grosz - self.sa_profit_grosz
+        percentage = (
+            100 * gap / self.dp_profit_grosz if self.dp_profit_grosz else 0
+        )
+        return (
+            f"\n\nLuka SA do optimum DP\n{money(gap)} "
+            f"({percentage:.2f}%)"
+        )
